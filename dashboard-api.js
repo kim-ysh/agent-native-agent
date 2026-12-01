@@ -487,6 +487,75 @@ function createDashboardApi(core, opts) {
 
   // ---- 라우트 ----
   const extraApi = (req, res, url, ctx) => routes(req, res, url, ctx);
+
+  // ---- 주차장 주소 → 좌표(카카오 로컬 API) — 서버 뒤에서 도는 일 하나 ----
+  // 키: KAKAO_REST_API_KEY 환경변수가 먼저, 없으면 .ana/parkcheck-settings.json(git에 안 들어감). 화면에는 있는지만 알린다.
+  const PC_SETTINGS = path.join(path.dirname(DATA_FILE), 'parkcheck-settings.json');
+  const PC_BACKUPS = path.join(path.dirname(DATA_FILE), 'backups');   // 주차장 현황 보관본 — 현황 파일을 가져오기 전에 그때까지의 주차장을 그대로 남긴다
+  let pcSorted = null;
+  async function pcBackup(parkings, why) {
+    if (!parkings.length) return '';
+    const name = `parkings-${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}-${why}.json`;
+    await fsp.mkdir(PC_BACKUPS, { recursive: true });
+    await fsp.writeFile(path.join(PC_BACKUPS, name), JSON.stringify({ at: new Date().toISOString(), why, count: parkings.length, parkings }));
+    return name;
+  }
+  const pcSettings = () => { try { return JSON.parse(require('node:fs').readFileSync(PC_SETTINGS, 'utf8')) || {}; } catch { return {}; } };
+  const kakaoKey = () => process.env.KAKAO_REST_API_KEY || pcSettings().kakaoKey || '';
+  const geoJob = { running: false, stop: false, total: 0, done: 0, ok: 0, fail: 0, error: '', startedAt: '', finishedAt: '' };
+  const needsGeo = (x, retry) => x && x.address && (x.lat == null || x.lng == null) && (retry || !x.geoFail);
+  // 올린 현황 파일 + 찾은 좌표 → 같은 모양의 엑셀(맨 뒤에 열 넷). 줄은 순번(rowNo)으로 맞춘다
+  async function pcExport(s, file) {
+    const imp = require('./parkcheck-import.js');
+    const name = safeName(file.split('/').pop()), abs = path.join(UPLOAD_DIR, name);
+    if (!name || path.dirname(abs) !== UPLOAD_DIR) return { error: 'file required' };
+    let t; try { t = imp.readTable(await fsp.readFile(abs), name); } catch (e) { return { error: e.code === 'ENOENT' ? '올린 파일을 찾을 수 없습니다' : e.message }; }
+    const list = imp.toParkings(t, imp.guessMap(t.headers)), byRow = new Map(s.parkings.filter((x) => x.file === name).map((x) => [x.rowNo, x]));
+    const byAddr = new Map(); for (const x of s.parkings) if (x.lat != null && x.address && !byAddr.has(x.address)) byAddr.set(x.address, x);
+    const out = [[...t.headers, '위도', '경도', '정확도', '좌표 찾은 방법', '찾은 곳', '좌표 출처']];
+    let hit = 0;
+    list.forEach((x) => {
+      const p = byRow.get(x.rowNo) || byAddr.get(x.address), ok = p && p.lat != null;
+      if (ok) hit++;
+      out.push([...t.rows[x.row].map((v) => (v === '' ? '' : /^-?\d+(\.\d+)?$/.test(String(v)) && String(v).length < 15 ? Number(v) : v)),
+        ok ? p.lat : '', ok ? p.lng : '', ok ? p.geoPrecision || (p.geoSource === 'kakao' ? '건물' : '') : '',
+        ok ? (p.geoHow || '파일·직접 입력') : (p && p.geoFail ? `못 찾음: ${p.geoFail}` : ''), ok ? p.geoMatch || '' : '',
+        ok ? (p.geoSource === 'osm' ? 'OpenStreetMap Nominatim (© OpenStreetMap contributors, ODbL)' : p.geoSource === 'kakao' ? '카카오 로컬 API' : '파일·직접 입력') : '']);
+    });
+    const outName = name.replace(/^\d{14}-[0-9a-f]{6}-/, '').replace(/\.(xlsx|csv|txt)$/i, '') + '_좌표.xlsx';
+    return { buf: imp.writeXlsx(out, '좌표'), outName, total: list.length, hit };
+  }
+  async function runGeocode(broadcast, retry) {
+    const { geocode } = require('./parkcheck-geocode.js'), key = kakaoKey();
+    // 같은 주소(한 건물의 여러 장치)는 한 번만 묻는다 — 묻는 단위는 주소, 결과는 그 주소의 모든 주차장에
+    const addrs = [...new Map(loadData().parkings.filter((x) => needsGeo(x, retry)).map((x) => [x.address, { address: x.address, address2: x.address2, name: x.name }])).values()];
+    Object.assign(geoJob, { running: true, stop: false, total: addrs.length, done: 0, ok: 0, fail: 0, error: '', startedAt: new Date().toISOString(), finishedAt: '' });
+    try {
+      for (let i = 0; i < addrs.length && !geoJob.stop; i += 40) {   // 40개 주소씩: 4개 동시에 묻고, 묶음마다 파일에 쓴다(그 사이 사람이 고친 것을 덮지 않게 다시 읽어서)
+        const batch = addrs.slice(i, i + 40), found = new Map();
+        for (let j = 0; j < batch.length && !geoJob.stop; j += 4) {
+          await Promise.all(batch.slice(j, j + 4).map(async (a) => {
+            try { found.set(a.address, (await geocode(key, a.address, a.name, a.address2)) || { miss: true }); }
+            catch (e) { if (e.fatal) { geoJob.error = e.message; geoJob.stop = true; } else found.set(a.address, { miss: true, why: e.message }); }
+          }));
+        }
+        for (const g of found.values()) if (g.miss) geoJob.fail++; else geoJob.ok++;
+        if (found.size) {
+          const s = loadData();
+          for (const x of s.parkings) {
+            if (x.lat != null && x.lng != null) continue;
+            const g = found.get(x.address); if (!g) continue;
+            if (g.miss) x.geoFail = g.why || '주소를 찾지 못함';
+            else { x.lat = Math.round(g.lat * 1e6) / 1e6; x.lng = Math.round(g.lng * 1e6) / 1e6; x.geoMatch = String(g.match).slice(0, 160); x.geoHow = g.how; x.geoSource = 'kakao'; delete x.geoFail; }
+          }
+          s.version = (s.version || 1) + 1; saveData(s); broadcast({ kind: 'data', version: s.version });
+        }
+        geoJob.done = Math.min(addrs.length, i + batch.length);
+      }
+    } catch (e) { geoJob.error = e.message; }
+    geoJob.running = false; geoJob.finishedAt = new Date().toISOString();
+    audit('ana', 'parkcheck.geocode', `${geoJob.ok}/${geoJob.total}`);
+  }
   async function routes(req, res, url, ctx) {
     const p = url.pathname;
     const { commit, broadcast, csrfOk, jsonBody } = ctx;
@@ -661,6 +730,290 @@ function createDashboardApi(core, opts) {
       s.version = (s.version || 1) + 1; saveData(s);
       broadcast({ kind: 'data', version: s.version });
       return sendJson(res, 200, { ok: true, version: s.version }), true;
+    }
+
+    // ---- 번호판 찾기 모델(브라우저에서 돌린다) — 처음 한 번 받아 .ana/models에 두고 내려준다(현장 폰이 CDN·허깅페이스를 직접 안 보게) ----
+    //   plate.onnx = YOLOv11n 번호판 검출(morsetechlab/yolov11-license-plate-detection, AGPL-3.0, 입력 640×640, 출력 [1,5,8400])
+    //   ort.* = onnxruntime-web 1.20.1 (wasm) · tesseract* · kor.traineddata.gz = 번호판 글자 읽기(tesseract.js 5.1.1, Apache-2.0)
+    if (p.startsWith('/models/') && (req.method === 'GET' || req.method === 'HEAD')) {
+      const MODELS = {
+        'plate.onnx': ['https://huggingface.co/morsetechlab/yolov11-license-plate-detection/resolve/251a30d7daedca065f56e04b0af04052c907c68f/license-plate-finetune-v1n.onnx', 'application/octet-stream'],
+        'ort.wasm.min.js': ['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js', 'text/javascript; charset=utf-8'],
+        'ort-wasm-simd-threaded.wasm': ['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.wasm', 'application/wasm'],
+        'ort-wasm-simd-threaded.mjs': ['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.mjs', 'text/javascript; charset=utf-8'],
+        // 차량 객체 추출: YOLO11s-seg(COCO, Ultralytics 공식 가중치 그대로 — EdgeFirst/yolo11-seg fp32, AGPL-3.0, 입력 640, 출력 [1,116,8400] + [1,32,160,160])
+        'car-seg.onnx': ['https://huggingface.co/EdgeFirst/yolo11-seg/resolve/05f17162a332d48b6d952a7fd8aeee114890317d/onnx/yolo11s-seg-fp32.onnx', 'application/octet-stream'],
+        // 번호판 글자 읽기: tesseract.js 5.1.1 + 한글 모델(4.0.0_best_int)
+        'tesseract.min.js': ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'text/javascript; charset=utf-8'],
+        'worker.min.js': ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', 'text/javascript; charset=utf-8'],
+        'tesseract-core-simd-lstm.wasm.js': ['https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js', 'text/javascript; charset=utf-8'],
+        'tesseract-core-lstm.wasm.js': ['https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js', 'text/javascript; charset=utf-8'],
+        'kor.traineddata.gz': ['https://cdn.jsdelivr.net/npm/@tesseract.js-data/kor@1.0.0/4.0.0_best_int/kor.traineddata.gz', 'application/gzip'],
+      };
+      const name = p.slice('/models/'.length), m = MODELS[name];
+      if (!m) return sendJson(res, 404, { error: 'not found' }), true;
+      const dir = path.join(path.dirname(DATA_FILE), 'models'), file = path.join(dir, name);
+      try { await fsp.access(file); } catch {
+        try {
+          const r = await fetch(m[0], { signal: AbortSignal.timeout(120000) });
+          if (!r.ok) throw new Error(`download ${r.status}`);
+          const buf = Buffer.from(await r.arrayBuffer());
+          await fsp.mkdir(dir, { recursive: true }); await fsp.writeFile(file + '.part', buf); await fsp.rename(file + '.part', file);
+        } catch (e) { return sendJson(res, 502, { error: `모델 파일을 받지 못했습니다: ${e.message}` }), true; }
+      }
+      const st = await fsp.stat(file);
+      res.writeHead(200, { 'content-type': m[1], 'content-length': st.size, 'cache-control': 'public, max-age=604800' });
+      if (req.method === 'HEAD') return res.end(), true;
+      require('node:fs').createReadStream(file).pipe(res);
+      return true;
+    }
+
+    // ---- 기계식주차장 입차 판정 ----
+    // GET  /api/parkcheck                 주차장 규격(없으면 기본 규격 2개를 만든다)과 판정 기록
+    // POST /api/parkcheck/check           {parking, plateType, plateNo, widthMm, heightMm, verdict, reasons[], photo, rectified, corners[]}
+    // POST /api/parkcheck/parking         {id?, name, maxWidthMm, maxHeightMm, maxLengthMm, maxWeightKg, marginMm, lat, lng, radiusM, address} — id가 있으면 고친다
+    // POST /api/parkcheck/parkings        {csv} — "이름,차폭,차고,전장,중량,여유,주소,반경" 줄들(같은 이름은 고친다)
+    //   측정 화면은 차량 위치(사진 GPS → 기기 위치)에서 가장 가까운 주차장을 골라 그 허용 규격을 쓴다
+    // POST /api/parkcheck/vehicle         {id?, plateNo, model, widthMm, heightMm, lengthMm, weightKg, source} — 차량 제원(같은 번호가 있으면 고친다)
+    // POST /api/parkcheck/vehicles        {csv} — "차량번호,차종,전폭,전고,전장,중량" 줄들을 한 번에 넣는다
+    // POST /api/parkcheck/remove          {id} — 판정·주차장·차량 제원 하나를 지운다
+    if (p.startsWith('/api/parkcheck')) {
+      let s; try { s = loadData(); } catch (e) { return sendJson(res, 500, { error: 'state file corrupt', detail: e.message }), true; }
+      const num = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+      const plateKey = (v) => String(v || '').replace(/[\s-]/g, '');
+      const putVehicle = (b) => {
+        const v = { plateNo: clip(b.plateNo, 20).trim(), model: clip(b.model, 60).trim(), widthMm: num(b.widthMm, 500, 5000), heightMm: num(b.heightMm, 500, 5000),
+          lengthMm: num(b.lengthMm, 0, 20000) || 0, weightKg: num(b.weightKg, 0, 50000) || 0, source: clip(b.source, 60).trim() || '직접 입력',
+          sourceUrl: /^https?:\/\//.test(String(b.sourceUrl || '')) ? clip(b.sourceUrl, 400) : '', note: clip(b.note, 300).trim() };
+        if (!plateKey(v.plateNo) || v.widthMm == null || v.heightMm == null) return null;
+        let x = (b.id && s.vehicles.find((y) => y.id === b.id)) || s.vehicles.find((y) => plateKey(y.plateNo) === plateKey(v.plateNo));
+        if (x) Object.assign(x, v, { updatedAt: new Date().toISOString() }); else { x = { id: newId('vh'), ...v, createdAt: new Date().toISOString() }; s.vehicles.push(x); }
+        return x;
+      };
+      const coord = (v, lim) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) && Math.abs(n) <= lim ? Math.round(n * 1e6) / 1e6 : null; };
+      const putParking = (b) => {
+        const f = { name: clip(b.name, 80).trim(), maxWidthMm: num(b.maxWidthMm, 1000, 4000), maxHeightMm: num(b.maxHeightMm, 1000, 4000),
+          maxLengthMm: num(b.maxLengthMm, 0, 10000) || 0, maxWeightKg: num(b.maxWeightKg, 0, 10000) || 0, marginMm: num(b.marginMm, 0, 300) || 0,
+          lat: coord(b.lat, 90), lng: coord(b.lng, 180), radiusM: num(b.radiusM, 10, 5000) || 100, address: clip(b.address, 160).trim(),
+          kind: clip(b.kind, 40).trim(), slots: num(b.slots, 0, 100000) || 0, source: clip(b.source, 80).trim(),
+          address2: clip(b.address2, 160).trim(), rowNo: clip(b.rowNo, 20), file: clip(b.file, 200) };   // address2 = 지번 주소(좌표 찾기 두 번째 시도), rowNo·file = 현황 파일의 몇째 줄인지(좌표 넣은 파일을 다시 만들 때)
+        if (!f.name) return { error: '주차장 이름이 필요합니다' };
+        // 현황 파일에서 온 주차장은 규격이 비어 있을 수 있다 — 그 주차장으로는 '규격 정보 없음'으로 판정을 막는다
+        if (!b.allowNoLimit && (f.maxWidthMm == null || f.maxHeightMm == null)) return { error: '차폭·차고 상한(1000~4000mm)이 필요합니다' };
+        if ((f.lat == null) !== (f.lng == null)) return { error: '위도와 경도를 함께 넣어 주세요' };
+        let pk = b.__pk || (b.id && s.parkings.find((x) => x.id === b.id));
+        if (pk) { if (pk.address !== f.address || f.lat != null) delete pk.geoFail; Object.assign(pk, f); } else { pk = { id: newId('pk'), ...f, createdAt: new Date().toISOString() }; s.parkings.push(pk); }
+        return { pk };
+      };
+      const save = (what) => { s.version = (s.version || 1) + 1; saveData(s); broadcast({ kind: 'data', version: s.version }); audit(actor(req), 'parkcheck.' + what, ''); };
+      if (p === '/api/parkcheck' && req.method === 'GET') {
+        if (!s.parkings.length) {
+          const at = new Date().toISOString();
+          s.parkings.push(
+            { id: newId('pk'), name: '중형 기계식', maxWidthMm: 1850, maxHeightMm: 1550, maxLengthMm: 5050, maxWeightKg: 1850, marginMm: 30, createdAt: at },
+            { id: newId('pk'), name: '대형 기계식', maxWidthMm: 1950, maxHeightMm: 2050, maxLengthMm: 5300, maxWeightKg: 2200, marginMm: 30, createdAt: at });
+          save('seed');
+        }
+        // 주차장은 3만 곳이 넘을 수 있다(20MB) — 화면에는 위치로 고를 때 필요한 곳(좌표 있는 곳)과 직접 넣은 곳만. 나머지는 검색(/api/parkcheck/search)으로
+        const light = s.parkings.filter((x) => (x.lat != null && x.lng != null) || !x.file);
+        return sendJson(res, 200, { version: s.version, parkings: light, parkingTotal: s.parkings.length, vehicles: s.vehicles, checks: s.checks.slice().reverse() }), true;
+      }
+      // GET /api/parkcheck/search?q=<주소 일부>&lat&lng&limit — 띄어 쓴 말이 모두 들어간 주차장(이름·도로명·지번). 위치를 주면 가까운 순
+      if (p === '/api/parkcheck/search' && req.method === 'GET') {
+        // 시·도 이름은 줄여 쓰기도 한다(서울특별시·서울시·서울) — 같은 것으로 본다
+        const N = (v) => String(v || '').replace(/서울특별시|서울시/g, '서울').replace(/(부산|대구|인천|광주|대전|울산)광역시/g, '$1').replace(/\s+/g, '').toLowerCase(), q = String(url.searchParams.get('q') || '').slice(0, 100);
+        const words = q.trim().split(/\s+/).map(N).filter(Boolean), limit = Math.min(100, Number(url.searchParams.get('limit')) || 50);
+        const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
+        if (!words.length) {   // 검색어 없이: 주소 순으로 전체를 쪽마다(현황을 늘 보여 준다)
+          if (!pcSorted || pcSorted.v !== s.version) pcSorted = { v: s.version, list: s.parkings.slice().sort((a, b) => String(a.address || a.name).localeCompare(String(b.address || b.name), 'ko')) };
+          return sendJson(res, 200, { total: pcSorted.list.length, offset, items: pcSorted.list.slice(offset, offset + limit) }), true;
+        }
+        const lat = Number(url.searchParams.get('lat')), lng = Number(url.searchParams.get('lng')), here = Number.isFinite(lat) && Number.isFinite(lng) && url.searchParams.get('lat') ? { lat, lng } : null;
+        const dist = (a) => { const R = 6371000, r = Math.PI / 180, dLat = (a.lat - here.lat) * r, dLng = (a.lng - here.lng) * r, h = Math.sin(dLat / 2) ** 2 + Math.cos(here.lat * r) * Math.cos(a.lat * r) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+        let hits = s.parkings.filter((x) => { const h = N(`${x.name} ${x.address} ${x.address2 || ''}`); return words.every((w) => h.includes(w)); });
+        const total = hits.length;
+        hits = hits.map((x) => ({ x, d: here && x.lat != null ? dist(x) : null })).sort((a, b) => (a.d ?? 1e12) - (b.d ?? 1e12) || String(a.x.address || a.x.name).localeCompare(String(b.x.address || b.x.name), 'ko')).slice(offset, offset + limit).map((h) => (h.d != null ? { ...h.x, distM: Math.round(h.d) } : h.x));
+        return sendJson(res, 200, { total, offset, items: hits }), true;
+      }
+      // GET /api/parkcheck/summary — 지금 주차장 현황: 출처 파일·가져온 때·전체·규격 없음·지역(시·도)별, 보관본
+      if (p === '/api/parkcheck/summary' && req.method === 'GET') {
+        const files = {}, region = {};
+        for (const x of s.parkings) {
+          const k = x.source || '직접 입력', f = (files[k] ||= { source: k, count: 0, at: '' }); f.count++; if (x.createdAt > f.at) f.at = x.createdAt;
+          const r = String(x.address || '').split(/\s+/)[0] || '주소 없음'; region[r] = (region[r] || 0) + 1;
+        }
+        let backups = []; try { backups = (await fsp.readdir(PC_BACKUPS)).filter((f) => f.endsWith('.json')).sort().reverse(); } catch {}
+        return sendJson(res, 200, { total: s.parkings.length, noLimit: s.parkings.filter((x) => x.maxWidthMm == null || x.maxHeightMm == null).length,
+          files: Object.values(files).sort((a, b) => b.count - a.count), regions: Object.entries(region).sort((a, b) => b[1] - a[1]), backups: backups.slice(0, 5) }), true;
+      }
+      // GET /api/parkcheck/parking?id= — 주차장 하나(화면이 기억해 둔 주차장을 다시 열 때)
+      if (p === '/api/parkcheck/parking' && req.method === 'GET') {
+        const x = s.parkings.find((y) => y.id === url.searchParams.get('id'));
+        return x ? (sendJson(res, 200, { parking: x }), true) : (sendJson(res, 404, { error: 'not found' }), true);
+      }
+      // GET  /api/parkcheck/geo            {hasKey, keyFrom, job, pending, failed} — 좌표 변환 상태
+      // POST /api/parkcheck/geo/key        {key} — 카카오 REST API 키 저장(한 번 시험 호출로 확인, 빈 값이면 지움)
+      // POST /api/parkcheck/geo/start      {retry?} — 주소만 있고 좌표가 없는 주차장을 변환(retry면 전에 못 찾은 곳도)
+      // POST /api/parkcheck/geo/stop
+      if (p === '/api/parkcheck/geo' && req.method === 'GET') {
+        return sendJson(res, 200, { hasKey: !!kakaoKey(), keyFrom: process.env.KAKAO_REST_API_KEY ? 'env' : pcSettings().kakaoKey ? 'file' : null, job: geoJob,
+          pending: s.parkings.filter((x) => needsGeo(x, false)).length, pendingAddrs: new Set(s.parkings.filter((x) => needsGeo(x, false)).map((x) => x.address)).size,
+          failed: s.parkings.filter((x) => x.geoFail && x.lat == null).length,
+          files: [...new Set(s.parkings.filter((x) => x.file).map((x) => x.file))].map((f) => ({ file: f, source: (s.parkings.find((x) => x.file === f) || {}).source })) }), true;
+      }
+      // GET /api/parkcheck/vehicles.xlsx — 등록한 차량 제원을 엑셀로(같은 열 순서라 '여러 대를 한 번에' CSV로 다시 넣을 수 있다)
+      if (p === '/api/parkcheck/vehicles.xlsx' && req.method === 'GET') {
+        const rows = [['차량번호', '차종', '전폭(mm)', '전고(mm)', '전장(mm)', '중량(kg)', '출처', '출처 링크', '메모', '등록일']]
+          .concat(s.vehicles.map((v) => [v.plateNo, v.model || '', v.widthMm, v.heightMm, v.lengthMm || '', v.weightKg || '', v.source || '', v.sourceUrl || '', v.note || '', String(v.updatedAt || v.createdAt || '').slice(0, 10)]));
+        const buf = require('./parkcheck-import.js').writeXlsx(rows, '차량 제원'), name = `차량제원_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        res.writeHead(200, { 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'content-length': buf.length,
+          'content-disposition': `attachment; filename="vehicles.xlsx"; filename*=UTF-8''${encodeURIComponent(name)}` });
+        return res.end(buf), true;
+      }
+      // GET /api/parkcheck/export?file=<올린 파일> — 그 현황 파일 그대로에 위도·경도·찾은 방법·카카오가 찾은 주소 열을 붙인 엑셀
+      if (p === '/api/parkcheck/export' && req.method === 'GET') {
+        const r = await pcExport(s, String(url.searchParams.get('file') || ''));
+        if (r.error) return sendJson(res, 400, { error: r.error }), true;
+        res.writeHead(200, { 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'content-length': r.buf.length,
+          'content-disposition': `attachment; filename="parking-coords.xlsx"; filename*=UTF-8''${encodeURIComponent(r.outName)}` });
+        return res.end(r.buf), true;
+      }
+      if (req.method !== 'POST') return sendJson(res, 404, { error: 'not found' }), true;
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res); if (!body) return true;
+      // POST /api/parkcheck/plate-read {searchId, plateNo, model?} — ANA가 제원 검색을 맡은 사진에서 읽은 차량번호(와 알아낸 차종)를 화면에 알린다(저장하지 않음)
+      if (p === '/api/parkcheck/plate-read') {
+        const plateNo = clip(body.plateNo, 20).replace(/\s+/g, ''), searchId = clip(body.searchId, 40), model = clip(body.model, 80).trim();
+        if (!/^([가-힣]{2})?\d{2,3}[가-힣]\d{4}$/.test(plateNo) || !searchId) return sendJson(res, 400, { error: '차량번호 모양(예: 12가3456)과 searchId가 필요합니다' }), true;
+        broadcast({ kind: 'parkcheck-plate', searchId, plateNo, model, known: s.vehicles.some((v) => String(v.plateNo).replace(/\s+/g, '') === plateNo) });
+        return sendJson(res, 200, { ok: true, known: s.vehicles.some((v) => String(v.plateNo).replace(/\s+/g, '') === plateNo) }), true;
+      }
+      if (p === '/api/parkcheck/vehicles/backup') {   // 차량 제원 보관본
+        await fsp.mkdir(PC_BACKUPS, { recursive: true });
+        const f = `vehicles-${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}.json`;
+        await fsp.writeFile(path.join(PC_BACKUPS, f), JSON.stringify({ at: new Date().toISOString(), count: s.vehicles.length, vehicles: s.vehicles }, null, 1));
+        audit(actor(req), 'parkcheck.vehicles.backup', f);
+        return sendJson(res, 200, { ok: true, file: f, count: s.vehicles.length }), true;
+      }
+      if (p === '/api/parkcheck/backup') {   // 지금 현황을 보관본으로
+        const f = await pcBackup(s.parkings, 'manual'); audit(actor(req), 'parkcheck.backup', f);
+        return sendJson(res, 200, { ok: true, file: f }), true;
+      }
+      if (p === '/api/parkcheck/geo/key') {
+        const key = String(body.key || '').trim();
+        if (key && !/^[A-Za-z0-9]{16,64}$/.test(key)) return sendJson(res, 400, { error: '카카오 REST API 키 모양이 아닙니다(영문·숫자 32자)' }), true;
+        if (key) {
+          try { await require('./parkcheck-geocode.js').geocode(key, '서울특별시 중구 세종대로 110'); }
+          catch (e) { return sendJson(res, 400, { error: e.message }), true; }
+        }
+        const cur = pcSettings(); if (key) cur.kakaoKey = key; else delete cur.kakaoKey;
+        writeJsonAtomic(PC_SETTINGS, cur); audit(actor(req), 'parkcheck.kakaokey', key ? 'set' : 'clear');
+        return sendJson(res, 200, { ok: true, hasKey: !!kakaoKey() }), true;
+      }
+      // POST /api/parkcheck/coords {items:[{address, lat, lng, precision, how, match, source}]} — 주소별로 찾은 좌표를 그 주소의 모든 주차장에(좌표가 없는 곳만)
+      //   precision: 건물 | 골목길 | 큰길 | 동네 — 건물이 아니면 측정 화면이 자동으로 고르지 않고 주변 주차장 고르기를 연다
+      if (p === '/api/parkcheck/coords') {
+        const items = Array.isArray(body.items) ? body.items.slice(0, 2000) : [];
+        const byAddr = new Map(); for (const it of items) { const lat = coord(it.lat, 90), lng = coord(it.lng, 180); if (it.address && lat != null && lng != null) byAddr.set(String(it.address), { ...it, lat, lng }); else if (it.address && it.miss) byAddr.set(String(it.address), { miss: true, why: clip(it.why, 80) }); }
+        let n = 0;
+        for (const x of s.parkings) {
+          if (x.lat != null && x.lng != null) continue;
+          const g = byAddr.get(x.address); if (!g) continue;
+          if (g.miss) { x.geoFail = g.why || '주소를 찾지 못함'; continue; }
+          Object.assign(x, { lat: g.lat, lng: g.lng, geoSource: clip(g.source, 20) || 'osm', geoHow: clip(g.how, 20), geoMatch: clip(g.match, 160), geoPrecision: clip(g.precision, 10) }); delete x.geoFail; n++;
+        }
+        if (n || byAddr.size) save('coords');
+        return sendJson(res, 200, { ok: true, updated: n, version: s.version }), true;
+      }
+      if (p === '/api/parkcheck/geo/start') {
+        if (!kakaoKey()) return sendJson(res, 400, { error: '카카오 REST API 키를 먼저 넣어 주세요' }), true;
+        if (!geoJob.running) runGeocode(broadcast, !!body.retry);
+        return sendJson(res, 200, { ok: true, job: geoJob }), true;
+      }
+      if (p === '/api/parkcheck/geo/stop') { geoJob.stop = true; return sendJson(res, 200, { ok: true, job: geoJob }), true; }
+      if (p === '/api/parkcheck/check') {
+        const pk = s.parkings.find((x) => x.id === body.parking);
+        if (!pk) return sendJson(res, 400, { error: '주차장을 골라 주세요' }), true;
+        const widthMm = num(body.widthMm, 500, 5000), heightMm = num(body.heightMm, 500, 5000);
+        if (widthMm == null || heightMm == null) return sendJson(res, 400, { error: '차폭·차고가 범위를 벗어났습니다(500~5000mm)' }), true;
+        const vh = s.vehicles.find((x) => plateKey(x.plateNo) && plateKey(x.plateNo) === plateKey(body.plateNo)) || (body.vehicle && s.vehicles.find((x) => x.id === body.vehicle)) || null;
+        const err = (m, o) => (o ? Math.round((m - o) / o * 1000) / 10 : null);   // 오차율 % (실측-제원)/제원
+        const file = (v) => (v ? safeName(String(v).split('/').pop()) : '');
+        const it = { id: newId('ck'), checkedAt: new Date().toISOString().slice(0, 10), at: new Date().toISOString(), parking: pk.id,
+          parkingName: pk.name, parkingAddress: pk.address || '',   // 주차장 데이터가 바뀌거나 지워져도 그때 어디였는지 남긴다
+          plateNo: clip(body.plateNo, 20).trim(), plateType: clip(body.plateType, 20), widthMm, heightMm,
+          verdict: body.verdict === 'ok' ? 'ok' : 'no', reasons: (Array.isArray(body.reasons) ? body.reasons : []).slice(0, 10).map((r) => clip(r, 200)),
+          limits: pk.maxWidthMm == null || pk.maxHeightMm == null ? '규격 없음' : `${pk.maxWidthMm}×${pk.maxHeightMm} · 여유폭 ${pk.maxWeightKg >= 2000 ? 15 : 25}cm · 높이 여유 10cm${pk.maxWeightKg ? ` · 허용 중량 ${pk.maxWeightKg}kg` : ''}`, maxWeightKg: pk.maxWeightKg || null, photo: file(body.photo), rectified: file(body.rectified),
+          vehicle: vh ? vh.id : '', model: vh ? vh.model : '', specWidthMm: vh ? vh.widthMm : null, specHeightMm: vh ? vh.heightMm : null,
+          errWidthPct: vh ? err(widthMm, vh.widthMm) : null, errHeightPct: vh ? err(heightMm, vh.heightMm) : null,
+          lat: coord(body.lat, 90), lng: coord(body.lng, 180), locSource: clip(body.locSource, 20), distanceM: num(body.distanceM, 0, 1e7),
+          modelInfo: clip(body.modelInfo, 300),   // 측정 모델(번호판 깊이 방식) — 번호판까지 거리·촬영 높이·초점거리·평면 실측값
+          corners: (Array.isArray(body.corners) ? body.corners : []).slice(0, 8).map((v) => Math.round(Number(v)) || 0), by: actor(req) };
+        s.checks.push(it); if (s.checks.length > 5000) s.checks.splice(0, s.checks.length - 5000);
+        save('check');
+        return sendJson(res, 200, { ok: true, check: it, version: s.version }), true;
+      }
+      if (p === '/api/parkcheck/parking') {
+        const r = putParking({ ...body, allowNoLimit: !!body.id }); if (r.error) return sendJson(res, 400, { error: r.error }), true;
+        save('parking');
+        return sendJson(res, 200, { ok: true, parking: r.pk, version: s.version }), true;
+      }
+      // POST /api/parkcheck/import {file, map?, dryRun?, mode?:'merge'|'replace'} — 올린 현황 파일(CSV·XLSX)을 읽는다.
+      //   dryRun이면 머리글·짐작한 열·미리보기·문제 개수만 돌려준다. 같은 이름+주소는 고치고(merge), replace는 파일에서 온 주차장을 갈아 끼운다
+      if (p === '/api/parkcheck/import') {
+        const imp = require('./parkcheck-import.js');
+        const name = safeName(String(body.file || '').split('/').pop()), abs = path.join(UPLOAD_DIR, name);
+        if (!name || path.dirname(abs) !== UPLOAD_DIR) return sendJson(res, 400, { error: 'file required' }), true;
+        let t; try { t = imp.readTable(await fsp.readFile(abs), name); } catch (e) { return sendJson(res, 400, { error: e.code === 'ENOENT' ? '올린 파일을 찾을 수 없습니다' : e.message }), true; }
+        const map = body.map && typeof body.map === 'object' ? Object.fromEntries(Object.entries(body.map).filter(([k, v]) => imp.FIELDS[k] && Number.isInteger(v) && v >= -1 && v < t.headers.length)) : imp.guessMap(t.headers);
+        const list = imp.toParkings(t, map).slice(0, 50000);
+        const stat = { total: list.length, noCoord: list.filter((x) => x.lat == null || x.lng == null).length, noLimit: list.filter((x) => x.maxWidthMm == null || x.maxHeightMm == null).length };
+        if (body.dryRun) return sendJson(res, 200, { headers: t.headers, map, fields: Object.fromEntries(Object.entries(imp.FIELDS).map(([k, v]) => [k, v.label])), sample: list.slice(0, 8), ...stat }), true;
+        const src = clip(body.sourceName || name.replace(/^\d{14}-[0-9a-f]{6}-/, ''), 80);
+        try { await pcBackup(s.parkings, 'before-import'); } catch (e) { return sendJson(res, 500, { error: `보관본을 만들지 못해 가져오지 않았습니다: ${e.message}` }), true; }
+        if (body.mode === 'replace') s.parkings = s.parkings.filter((x) => !x.source || x.source === '직접 입력');
+        // 같은 파일의 같은 줄(순번)은 고친다. 한 건물에 장치가 여럿이면 주소가 같아도 줄마다 따로다(장치마다 허용 규격이 다르다)
+        const key = (x) => (x.rowNo ? `${x.source}#${x.rowNo}` : `${x.name}|${x.address || ''}`), byKey = new Map(s.parkings.map((x) => [key(x), x]));
+        const xyByAddr = new Map(); for (const x of s.parkings) if (x.lat != null && x.address && x.geoSource) xyByAddr.set(x.address, x);   // 전에 찾은 좌표는 주소로 다시 쓴다
+        let ok = 0, bad = 0;
+        for (const x of list) {
+          const cur = byKey.get(key({ ...x, source: src })), old = x.lat == null ? (cur && cur.address === x.address && cur.lat != null ? cur : xyByAddr.get(x.address)) : null;
+          const r = putParking({ ...cur, ...x, lat: old ? old.lat : x.lat, lng: old ? old.lng : x.lng, __pk: cur, marginMm: cur ? cur.marginMm : 30, radiusM: cur ? cur.radiusM : 100, source: src, file: name, allowNoLimit: true });
+          if (r.error) bad++; else { ok++; if (old && old.geoSource) Object.assign(r.pk, { geoSource: old.geoSource, geoHow: old.geoHow, geoMatch: old.geoMatch }); byKey.set(key(r.pk), r.pk); }
+        }
+        if (s.parkings.length > 50000) s.parkings.splice(0, s.parkings.length - 50000);
+        if (ok) save('import');
+        return sendJson(res, 200, { ok: true, added: ok, bad, ...stat, version: s.version }), true;
+      }
+      if (p === '/api/parkcheck/parkings') {
+        let ok = 0; const bad = [];
+        String(body.csv || '').split(/\r?\n/).slice(0, 5000).forEach((line, i) => {
+          const c = line.split(/[,\t]/).map((x) => x.trim()); if (!line.trim() || /이름|name/i.test(c[0])) return;
+          const pk = s.parkings.find((x) => x.name === c[0]);
+          const r = putParking({ ...pk, __pk: pk, name: c[0], maxWidthMm: c[1], maxHeightMm: c[2], maxLengthMm: c[3], maxWeightKg: c[4], marginMm: c[5] || 30, address: c[6], radiusM: c[7] || 100 });   // 위치(위도·경도)는 붙여넣기에서 받지 않는다 — 있던 것은 둔다
+          if (r.error) bad.push(i + 1); else ok++;
+        });
+        if (ok) save('parkings');
+        return sendJson(res, 200, { ok: true, added: ok, badLines: bad.slice(0, 50), version: s.version }), true;
+      }
+      if (p === '/api/parkcheck/vehicle') {
+        const v = putVehicle(body); if (!v) return sendJson(res, 400, { error: '차량번호와 전폭·전고(500~5000mm)가 필요합니다' }), true;
+        save('vehicle'); return sendJson(res, 200, { ok: true, vehicle: v, version: s.version }), true;
+      }
+      if (p === '/api/parkcheck/vehicles') {
+        let ok = 0; const bad = [];
+        String(body.csv || '').split(/\r?\n/).slice(0, 5000).forEach((line, i) => {
+          const c = line.split(/[,\t]/).map((x) => x.trim()); if (!line.trim() || /번호|plate/i.test(c[0])) return;
+          if (putVehicle({ plateNo: c[0], model: c[1], widthMm: c[2], heightMm: c[3], lengthMm: c[4], weightKg: c[5], source: body.source || 'CSV 가져오기' })) ok++; else bad.push(i + 1);
+        });
+        if (ok) save('vehicles');
+        return sendJson(res, 200, { ok: true, added: ok, badLines: bad.slice(0, 50), version: s.version }), true;
+      }
+      if (p === '/api/parkcheck/remove') {
+        for (const l of ['checks', 'parkings', 'vehicles']) { const i = s[l].findIndex((x) => x.id === body.id); if (i >= 0) { s[l].splice(i, 1); save('remove'); return sendJson(res, 200, { ok: true, version: s.version }), true; } }
+        return sendJson(res, 404, { error: 'not found' }), true;
+      }
+      return sendJson(res, 404, { error: 'not found' }), true;
     }
 
     // 채팅 첨부 업로드(base64 JSON — csrfOk가 JSON content-type을 요구하므로 multipart 대신 사용)

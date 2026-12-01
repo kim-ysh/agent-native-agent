@@ -1143,6 +1143,70 @@ html.kb-open .chat-dock .composer { margin-bottom: 2px; }
 
 }
 
+/* ---- 기계식주차장 입차 판정 (Work) ---- */
+.pc-card { padding: 16px; margin-bottom: 12px; }
+.pc-card h3 { margin: 0 0 4px; font-size: 16px; } .pc-card .sub { margin: 0 0 12px; font-size: 13px; color: var(--text-weak); }
+.pc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.pc-f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text-sub); min-width: 0; flex: 1 1 150px; }
+.pc-f input, .pc-f select, .pc-f textarea { height: 38px; padding: 0 10px; border-radius: var(--r-xs); border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 500; min-width: 0; }
+.pc-f textarea { height: 110px; padding: 8px 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+.pc-btn { height: 38px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: 14px; background: var(--acc); color: #fff; }
+.pc-btn.ghost { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+.pc-btn:disabled { opacity: .45; cursor: default; }
+.pc-steps { display: flex; gap: 6px; margin: 0 0 12px; font-size: 12.5px; font-weight: 700; color: var(--text-weak); flex-wrap: wrap; }
+.pc-steps span { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line-2); }
+.pc-steps span.on { background: var(--blue-weak); color: var(--acc-strong); box-shadow: none; }
+.pc-steps span.done { color: var(--success); }
+.pc-stage { position: relative; width: 100%; border-radius: var(--r-sm); overflow: hidden; background: #111; touch-action: none; }
+.pc-stage canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+.pc-hint { margin: 8px 0 0; font-size: 13px; color: var(--text-sub); }
+.pc-hint b { color: var(--acc-strong); }
+.pc-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 36px 12px; border: 2px dashed var(--line); border-radius: var(--r-sm); color: var(--text-weak); text-align: center; font-size: 14px; }
+.pc-verdict { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-sm); margin-bottom: 12px; }
+.pc-verdict.ok { background: var(--success-bg); color: var(--success); } .pc-verdict.no { background: var(--danger-bg); color: var(--danger); }
+.pc-verdict .big { font-size: 28px; font-weight: 800; letter-spacing: -.5px; white-space: nowrap; }
+.pc-verdict ul { margin: 0; padding-left: 18px; font-size: 14px; font-weight: 600; color: var(--text); }
+.pc-tbl-wrap { overflow-x: auto; }
+.pc-tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pc-tbl th, .pc-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line-2); text-align: right; white-space: nowrap; }
+.pc-tbl th:first-child, .pc-tbl td:first-child { text-align: left; }
+.pc-tbl th { font-size: 12px; color: var(--text-weak); font-weight: 700; }
+.pc-tbl td.bad { color: var(--danger); font-weight: 700; } .pc-tbl td.warn { color: var(--warm-fg); font-weight: 700; } .pc-tbl td.good { color: var(--success); font-weight: 700; }
+.pc-note { font-size: 12.5px; color: var(--text-weak); margin: 8px 0 0; }
+.pc-spec { margin-top: 6px; font-size: 12.5px; color: var(--text-sub); min-height: 18px; }
+.pc-spec.hit { color: var(--success); font-weight: 700; }
+.pc-hist { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+.pc-hist img { width: 120px; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-xs); background: #111; flex: none; }
+.pc-hist .m { flex: 1; min-width: 0; font-size: 13px; color: var(--text-sub); }
+.pc-hist .t { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.pc-chip { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.pc-chip.ok { background: var(--success-bg); color: var(--success); } .pc-chip.no { background: var(--danger-bg); color: var(--danger); }
+.pc-x { margin-left: auto; font-size: 12px; color: var(--text-weak); padding: 4px 8px; border-radius: 8px; }
+.pc-x:hover { background: var(--surface-2); color: var(--danger); }
+.pc-empty { padding: 28px; text-align: center; color: var(--text-weak); font-size: 14px; }
+.pc-park { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.pc-park .nm { font-size: 18px; font-weight: 800; color: var(--text); } .pc-park .meta { font-size: 13px; color: var(--text-sub); }
+.pc-park .tag { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: var(--blue-weak); color: var(--acc-strong); }
+.pc-park .tag.warn { background: var(--warm-bg); color: var(--warm-fg); }
+.pc-auto { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-xs); background: var(--blue-weak); color: var(--acc-strong); font-size: 13px; font-weight: 600; }
+.pc-auto.low { background: var(--warm-bg); color: var(--warm-fg); }
+.pc-near { margin-top: 10px; padding: 12px; border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
+.pc-near h4 { margin: 0 0 4px; font-size: 14px; } .pc-near .why { margin: 0 0 8px; font-size: 12.5px; color: var(--warm-fg); font-weight: 700; }
+.pc-near-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 360px; overflow-y: auto; }
+.pc-near-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: var(--r-xs); text-align: left; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line-2); }
+.pc-near-list button:hover { box-shadow: 0 0 0 1.5px var(--acc); } .pc-near-list button.on { background: var(--blue-weak); box-shadow: 0 0 0 1.5px var(--acc); }
+.pc-near-list .l1 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 14.5px; font-weight: 800; color: var(--text); }
+.pc-near-list .d { font-size: 12.5px; font-weight: 800; color: var(--acc-strong); } .pc-near-list .l2 { font-size: 12.5px; color: var(--text-sub); }
+.pc-near-list .nolim { color: var(--danger); font-weight: 700; }
+.pp-confirm { position: sticky; bottom: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px; border-radius: var(--r-sm); background: var(--blue-weak); box-shadow: 0 -4px 12px rgba(0,0,0,.06); }
+.pp-confirm #ppPicked { flex: 1 1 220px; font-size: 13.5px; color: var(--text); } .pp-confirm #ppPicked b { font-size: 15px; }
+.pc-sec { margin-top: 14px; padding: 14px; border-radius: var(--r-sm); background: var(--surface-2); box-shadow: 0 0 0 1px var(--line-2); }
+.pc-sec-h { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--text); }
+.pc-sec .pc-loc { background: var(--surface); }
+.pc-loc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: var(--r-xs); background: var(--surface-2); font-size: 13px; color: var(--text-sub); }
+.pc-loc span { flex: 1 1 220px; } .pc-loc.hit { background: var(--success-bg); color: var(--success); font-weight: 700; } .pc-loc.warn { background: var(--warm-bg); color: var(--warm-fg); font-weight: 700; }
+.pc-btn.sm { height: 30px; padding: 0 12px; font-size: 12.5px; }
+@media (max-width: 560px) { .pc-hist img { width: 84px; } .pc-verdict { flex-direction: column; align-items: flex-start; } }
 </style>
 <script>
 /* 계절·시간대 테마 — <style> 직후에서 돌려 첫 페인트 전에 속성을 심는다(색 깜빡임 방지).
@@ -1234,7 +1298,153 @@ html.kb-open .chat-dock .composer { margin-bottom: 2px; }
 
   <!-- Work: 이 ANA가 하는 일의 화면. 처음엔 비어 있다 — PRD에 적은 대로 에이전트가 만든다(도메인 ANA는 여기에 자기 화면을 둔다) -->
   <section class="view" id="workView" role="tabpanel"><div class="wrap">
-    <div id="workArea"></div>
+    <div id="workArea"><div id="pcRoot">
+  <nav class="subtabs" data-sub="work" role="tablist" aria-label="Work"></nav>
+
+  <!-- 측정: 사진 1컷 → 번호판 4점 → 정면 보정 → 차체 끝 선 맞추기 → 판정 -->
+  <div data-subsec="measure">
+    <div class="card pc-card">
+      <h3>입차 차량 측정</h3>
+      <p class="sub">정면 사진 1컷의 번호판(규격 크기)으로 사진을 정면 방향으로 보정한 뒤 차폭·차고를 잽니다.</p>
+      <div class="pc-sec">
+        <div class="pc-sec-h">주차장 위치</div>
+        <select id="pcParking" hidden></select>
+        <div class="pc-row">
+        <form class="pc-f" id="pcParkForm" autocomplete="off" style="flex:2 1 260px">주소로 찾기
+          <span style="display:flex;gap:6px"><input id="pcNearQ" placeholder="주소로 검색 — 예: 강릉대로 133, 교동 962-12" enterkeyhint="search" style="flex:1"><button class="pc-btn" type="submit">검색</button></span></form>
+        </div>
+      <div class="pc-park" id="pcParkName" style="margin:10px 0 0"></div>
+      <div class="pc-near" id="pcNear" hidden>
+        <h4 id="pcNearTitle">주변 기계식주차장에서 고르기</h4>
+        <p class="why" id="pcNearWhy" hidden></p>
+        <p class="pc-note" id="pcNearCount" style="margin:0 0 4px"></p>
+        <div class="pc-near-list" id="pcNearList"></div>
+        <div class="pp-confirm" id="pcNearConfirm" hidden><div id="pcNearPicked" style="flex:1 1 220px;font-size:13.5px"></div>
+          <button class="pc-btn ghost" type="button" id="pcNearClose">닫기</button><button class="pc-btn" type="button" id="pcNearOk">확인</button></div>
+      </div>
+      </div>
+      <div class="pc-sec">
+        <div class="pc-sec-h">번호판 종류 · 차량번호</div>
+        <div class="pc-row">
+        <label class="pc-f">번호판 종류<select id="pcPlate">
+          <option value="520x110">긴 번호판 520×110mm (승용 일반)</option>
+          <option value="335x170">짧은 번호판 335×170mm</option>
+          <option value="335x155">구형 번호판 335×155mm</option>
+          <option value="440x220">대형 번호판 440×220mm (화물·버스)</option>
+        </select></label>
+        <label class="pc-f">차량번호<input id="pcPlateNo" placeholder="예: 12가3456" autocomplete="off"></label>
+        </div>
+      <div class="pc-loc" id="pcOcr" hidden style="margin-top:8px"></div>
+      <div class="pc-spec" id="pcSpec"></div>
+      <div class="pc-row" id="pcFindRow" style="margin-top:8px">
+        <label class="pc-f" style="flex:1 1 200px">차종 (알면 — 비우면 사진으로 알아봅니다)<input id="pcModel" placeholder="예: 쏘나타 DN8 2023" autocomplete="off"></label>
+        <button class="pc-btn ghost" id="pcSpecFind" style="margin-bottom:0">제원 찾기 (인터넷 검색)</button>
+      </div>
+      </div>
+    </div>
+
+    <div class="card pc-card">
+      <div class="pc-steps" id="pcSteps"><span data-s="1">① 사진</span><span data-s="2">② 번호판 꼭짓점</span><span data-s="3">③ 정면 보정·차체 선</span><span data-s="4">④ 판정</span></div>
+      <input type="file" id="pcFile" accept="image/*" capture="environment" hidden>
+      <div class="pc-row" style="margin-bottom:10px"><label class="pc-f" style="flex:0 1 220px">촬영 높이 (땅에서 카메라까지, m)<input id="pcCamH" type="number" step="0.05" min="0.3" max="3" value="1.3" inputmode="decimal"></label>
+        <span class="pc-note" style="flex:1 1 240px;margin:0">차고 계산에 씁니다. 휴대폰을 가슴 높이에 들면 약 1.3m — 늘 같은 높이(삼각대 등)에서 찍으면 더 정확합니다.</span></div>
+      <div class="pc-drop" id="pcDrop">
+        <div>차량 <b>정면</b> 사진 1컷을 올리면 번호판을 찾아 바로 실측하고 결과를 보여 줍니다 (번호판과 바퀴 아래 바닥까지 보이게)</div>
+        <button class="pc-btn" id="pcPick">사진 찍기 / 고르기</button>
+      </div>
+      <div id="pcStep2" hidden>
+        <div class="pc-stage"><canvas id="pcPhoto"></canvas></div>
+        <p class="pc-hint" id="pcHint2"></p>
+        <div class="pc-row" style="margin-top:8px">
+          <button class="pc-btn ghost" id="pcRepick">다른 사진</button>
+          <button class="pc-btn ghost" id="pcResetPts">점 다시 찍기</button>
+          <button class="pc-btn" id="pcRectify" disabled>정면 보정</button>
+        </div>
+      </div>
+      <div id="pcStep3" hidden>
+        <div class="pc-stage" style="margin-top:12px"><canvas id="pcRect"></canvas></div>
+        <p class="pc-hint">정면으로 보정한 사진입니다(격자 1칸 = 500mm). 선을 끌어 <b>좌·우 차체 끝(사이드미러 제외)</b>, <b>지붕 꼭대기</b>, <b>바퀴가 닿은 바닥</b>에 맞추세요. 처음 위치는 자동으로 잡은 값입니다(YOLO11s-seg로 뽑은 차량 객체에서 — 어둡게 보이는 곳은 차가 아닌 배경).</p>
+      </div>
+    </div>
+
+    <div class="card pc-card" id="pcResult" hidden>
+      <div class="pc-auto" id="pcAutoNote" hidden></div>
+      <div class="pc-loc" id="pcDist" hidden style="margin:0 0 12px"></div>
+      <div class="pc-park" id="pcResPark"></div>
+      <div class="pc-verdict" id="pcVerdict"></div>
+      <div class="pc-tbl-wrap"><table class="pc-tbl" id="pcTable"></table></div>
+      <p class="pc-note" id="pcNote"></p>
+      <div class="pc-row" style="margin-top:12px"><button class="pc-btn" id="pcSave">판정 저장</button></div>
+    </div>
+  </div>
+
+  <!-- 판정 기록 -->
+  <div data-subsec="history" hidden><div id="pcHistory"></div></div>
+
+  <!-- 차량 제원: 차량번호 → 등록 제원 -->
+  <div data-subsec="vehicles" hidden>
+    <div class="card pc-card">
+      <h3>차량 제원 등록</h3>
+      <p class="sub">측정할 때 차량번호가 맞으면 이 제원을 불러와 실측과 비교하고 오차율을 보여 줍니다. 전장·중량은 사진으로 잴 수 없어 여기 제원으로 판정합니다.</p>
+      <div class="pc-row">
+        <label class="pc-f">차량번호<input id="pvPlate" placeholder="12가3456"></label>
+        <label class="pc-f">차종<input id="pvModel" placeholder="예: 쏘나타 DN8"></label>
+        <label class="pc-f">전폭 mm<input id="pvW" type="number" inputmode="numeric"></label>
+        <label class="pc-f">전고 mm<input id="pvH" type="number" inputmode="numeric"></label>
+        <label class="pc-f">전장 mm<input id="pvL" type="number" inputmode="numeric"></label>
+        <label class="pc-f">중량 kg<input id="pvKg" type="number" inputmode="numeric"></label>
+        <button class="pc-btn" id="pvAdd">등록</button>
+      </div>
+      <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text-sub)">여러 대를 한 번에 (CSV 붙여넣기)</summary>
+        <label class="pc-f" style="margin-top:8px">차량번호,차종,전폭,전고,전장,중량 — 한 줄에 한 대<textarea id="pvCsv" placeholder="12가3456,쏘나타,1860,1445,4900,1470"></textarea></label>
+        <div class="pc-row" style="margin-top:8px"><button class="pc-btn ghost" id="pvImport">가져오기</button></div>
+      </details>
+    </div>
+    <div class="card pc-card"><div class="pc-tbl-wrap"><table class="pc-tbl" id="pvTable"></table></div>
+      <div class="pc-row" style="margin-top:12px"><a class="pc-btn ghost sm" style="display:inline-flex;align-items:center;text-decoration:none" href="/api/parkcheck/vehicles.xlsx">엑셀로 내려받기</a>
+        <button class="pc-btn ghost sm" id="pvBackup">보관본 만들기</button><span id="pvBackupMsg" style="font-size:12.5px;color:var(--text-weak)"></span></div></div>
+  </div>
+
+  <!-- 주차장 규격 -->
+  <div data-subsec="parkings" hidden>
+    <div class="card pc-card">
+      <h3>지금 주차장 현황</h3>
+      <div id="psBody" class="pc-note" style="margin:0">불러오는 중…</div>
+      <div class="pc-row" style="margin-top:10px"><button class="pc-btn ghost sm" id="psBackup">지금 현황 보관</button><span id="psBackups" style="font-size:12.5px;color:var(--text-weak)"></span></div>
+    </div>
+    <div class="card pc-card">
+      <h3>주차장 현황 데이터 올리기</h3>
+      <p class="sub">돌아다니며 측정하므로, 측정할 때마다 차량 위치에서 가장 가까운 주차장을 이 데이터에서 찾습니다. CSV(UTF-8·EUC-KR)나 엑셀(XLSX)을 올리면 머리글로 열을 짐작합니다 — 맞지 않으면 고친 뒤 가져오세요. 길이는 m·cm·mm, 무게는 톤·kg 어느 쪽이든 mm·kg로 맞춥니다.</p>
+      <input type="file" id="piFile" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <div class="pc-row"><button class="pc-btn" id="piPick">파일 고르기</button><span id="piName" style="font-size:13px;color:var(--text-sub)"></span></div>
+      <div id="piPreview" hidden style="margin-top:12px">
+        <div class="pc-row" id="piMap"></div>
+        <p class="pc-note" id="piStat"></p>
+        <div class="pc-tbl-wrap" style="margin-top:8px"><table class="pc-tbl" id="piSample"></table></div>
+        <div class="pc-row" style="margin-top:12px">
+          <button class="pc-btn" id="piMerge">가져오기 (같은 이름·주소는 고침)</button>
+          <button class="pc-btn ghost" id="piReplace">파일 데이터를 모두 바꾸기</button>
+        </div>
+      </div>
+    </div>
+    <div class="card pc-card">
+      <h3>주차장 허용 규격</h3>
+      <p class="sub">주소를 넣고 검색하면 주차장 목록에서 맞는 주차장과 그 허용 규격이 나타납니다. 하나를 고르고 아래 <b>확인</b>을 누르면 그 주차장으로 측정합니다.</p>
+      <form class="pc-row" id="ppForm" autocomplete="off">
+        <label class="pc-f" style="flex:1 1 260px">주소<input id="ppQ" placeholder="예: 강릉대로 133 · 교동 962-12 · 테헤란로" enterkeyhint="search"></label>
+        <button class="pc-btn" type="submit" id="ppSearch">검색</button>
+      </form>
+      <p class="pc-note" id="ppCount"></p>
+      <div class="pc-near-list" id="ppList" style="max-height:480px"></div>
+      <div class="pc-row" style="margin-top:8px"><button class="pc-btn ghost sm" type="button" id="ppMore" hidden>더 보기</button></div>
+      <div class="pp-confirm" id="ppConfirm" hidden>
+        <div id="ppPicked"></div>
+        <button class="pc-btn" id="ppOk">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
     <div class="card work-empty" id="workEmpty">
       <!-- PRD가 없을 때: Work는 PRD에서 나오므로 PRD로 보낸다(같은 시작 버튼을 두 곳에 두지 않는다) -->
       <div data-wstate="noprd">
@@ -1537,6 +1747,7 @@ async function refreshData() {
   workItems = new Map();
   for (const [list, arr] of Object.entries(s)) if (Array.isArray(arr) && !['links', 'proposals'].includes(list)) for (const x of arr) if (x && x.id != null) workItems.set(String(x.id), { list, x });
   (s.proposals || []).forEach((p) => proposals.set(p.id, p)); renderApprovals();
+  pcLoad();   // 입차 판정 화면(주차장·차량 제원·판정 기록)도 같은 데이터
   refreshPropCards();
 }
 const noteTitle = (n) => (n.title || n.name || '').trim() || String(n.text || '').trim().split('\n')[0].slice(0, 40) || 'Untitled';
@@ -1827,6 +2038,1139 @@ document.addEventListener('click', (e) => {
   if (RENDER_SUB[v]) RENDER_SUB[v]();
 });
 Object.keys(SUBTABS).forEach(renderSubtabs);
+/* ================= 기계식주차장 입차 판정 (Work) =================
+   정면 사진 1컷 → 번호판 네 꼭짓점(규격 크기를 앎)으로 호모그래피를 구해 차량 앞면을 정면으로 펴고(mm 눈금이 생긴다)
+   → 펴진 사진에서 좌·우 차체 끝, 지붕, 바닥 선으로 차폭·차고를 잰다 → 주차장 상한과 비교해 허용/불가와 이유를 보인다.
+   차량번호가 '차량 제원'에 있으면 등록 제원과 오차율을 함께 보이고, 전장·중량은 그 제원으로 판정한다. */
+SUBTABS.work = [['measure', '측정'], ['history', '판정 기록'], ['vehicles', '차량 제원'], ['parkings', '주차장 규격']];
+const pc = { auto: null, extra: new Map(), parkTotal: 0, parkings: [], vehicles: [], checks: [], img: null, src: null, pts: [], drag: -1, rect: null, lines: null, ldrag: null, result: null, photoFile: null, loc: null, match: null };
+const PC_FRAME = { x0: -1600, x1: 1600, y0: -2400, y1: 900, s: 0.3 };   // 펴진 사진의 범위(번호판 중심 기준 mm, 아래가 +) · 1mm = 0.3px
+const fmt = (n) => (n == null || !Number.isFinite(n) ? '—' : Math.round(n).toLocaleString('ko-KR'));
+const plateKeyOf = (v) => String(v || '').replace(/[\s-]/g, '');
+
+async function pcLoad() {
+  let d; try { d = await getJSON('/api/parkcheck', 30000); } catch (e) { $('ppCount').textContent = '주차장 데이터를 불러오지 못했습니다 — 연결을 확인하고 다시 열어 주세요.'; return; }
+  if (!d || !d.parkings) return;
+  Object.assign(pc, { parkings: d.parkings, parkTotal: d.parkingTotal || d.parkings.length, vehicles: d.vehicles || [], checks: d.checks || [] });
+  const want = $('pcParking').value || (() => { try { return localStorage.getItem('pc-parking') || ''; } catch { return ''; } })();
+  if (want && !pcParkById(want)) getJSON('/api/parkcheck/parking?id=' + encodeURIComponent(want)).then((r) => { if (r && r.parking) { pc.extra.set(r.parking.id, r.parking); pcFillSelect(); $('pcParking').value = r.parking.id; pcShowPark(); pcEvaluate(); } }).catch(() => {});
+  pcFillSelect();
+  if (pc.match && pc.match.id && !pc.match.manual && pc.parkings.some((p) => p.id === pc.match.id)) $('pcParking').value = pc.match.id;
+  if (pc.search) {   // 맡긴 제원 검색이 승인되어 들어왔나
+    const v = pc.vehicles.find((x) => x.searchId === pc.search.id);
+    if (v) { pc.foundId = v.id; pc.search = null; if (!$('pcPlateNo').value.trim() && v.plateNo) $('pcPlateNo').value = v.plateNo; if (!$('pcModel').value.trim() && v.model) $('pcModel').value = v.model; }
+  }
+  pcSpecHint(); pcRenderHistory(); pcRenderVehicles(); pcRenderParkings(); pcEvaluate();
+  if (pc.loadedTotal !== pc.parkTotal) { pc.loadedTotal = pc.parkTotal; psRefresh(); if (!ppState.q) ppFetch(false); }   // 현황 파일을 새로 가져왔을 때
+}
+// 주차장 고르기 — 위치를 알면 가까운 순 30곳(거리 표시), 모르면 이름순 300곳까지
+function pcFillSelect() {
+  const sel = $('pcParking'), cur = sel.value || localStorage.getItem('pc-parking') || '', L = pc.loc;
+  const lim = (p) => (p.maxWidthMm == null || p.maxHeightMm == null ? '규격 없음' : `폭 ${fmt(p.maxWidthMm)} · 높이 ${fmt(p.maxHeightMm)}mm`);
+  let list;
+  if (L) list = pc.parkings.filter((p) => p.lat != null && p.lng != null).map((p) => ({ p, d: pcDistM(L, p) })).sort((a, b) => a.d - b.d).slice(0, 30);
+  if (!list || !list.length) list = pc.parkings.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).slice(0, 300).map((p) => ({ p }));
+  const keep = pcParkById(cur);
+  if (keep && !list.some((x) => x.p.id === cur)) list.unshift({ p: keep, d: L && keep.lat != null ? pcDistM(L, keep) : null });
+  sel.innerHTML = list.map(({ p, d }) => `<option value="${escapeHtml(p.id)}">${d != null ? `${fmt(d)}m · ` : ''}${escapeHtml(p.name)} — ${lim(p)}</option>`).join('');
+  if (list.some((x) => x.p.id === cur)) sel.value = cur;
+}
+// 여유폭(사람이 정한 판정 규칙): 주차장 허용 중량이 2,000kg 이상이면 150mm, 미만이면 250mm — 중량 정보가 없으면 안전하게 250mm
+const pcWidthMargin = (P) => (P && P.maxWeightKg >= 2000 ? 150 : 250);
+// 높이 여유(사람이 정한 판정 규칙, 2026-12-01): 실측 차고에 10cm를 더해 허용 높이와 견준다
+const PC_HEIGHT_MARGIN = 100;
+// 어느 주차장인지 — 이름을 크게, 주소·형식·거리·어떻게 골랐는지를 옆에
+function pcParkHtml(P) {
+  if (!P) return '<span class="meta">주차장을 고르지 않았습니다</span>';
+  const M = pc.match && pc.match.id === P.id && !pc.match.manual ? pc.match : null, hasLim = P.maxWidthMm != null && P.maxHeightMm != null;
+  const how = M ? (M.inside && !M.ambiguous ? `<span class="tag">위치로 자동 · ${fmt(M.d)}m</span>` : `<span class="tag warn">가장 가까움 · ${fmt(M.d)}m${M.inside ? ' (가까운 곳 여럿)' : ' (반경 밖)'}</span>`) : '';
+  const meta = [P.address, P.kind, hasLim ? `허용 폭 ${fmt(P.maxWidthMm)} · 높이 ${fmt(P.maxHeightMm)}${P.maxLengthMm ? ` · 길이 ${fmt(P.maxLengthMm)}` : ''}mm` : '규격 정보 없음'].filter(Boolean).map(escapeHtml).join(' · ')
+    + `<b style="color:var(--text)"> · 허용 중량 ${P.maxWeightKg ? `${fmt(P.maxWeightKg)}kg` : '정보 없음'} · 여유폭 ${pcWidthMargin(P) / 10}cm · 높이 여유 ${PC_HEIGHT_MARGIN / 10}cm</b>`;   // 중량은 사진으로 잴 수 없어 따로 눈에 띄게
+  return `<span class="nm">${escapeHtml(P.name)}</span>${how}<span class="meta">${meta}</span><button class="pc-btn ghost sm" data-pcnear>다른 주차장</button>`;
+}
+function pcShowPark() { const P = pcPark(); $('pcParkName').innerHTML = pcParkHtml(P); $('pcResPark').innerHTML = pcParkHtml(P); }
+// 서버에서 주소 검색 — 받은 주차장은 기억해 둔다(고르면 측정 화면이 그대로 쓴다)
+async function pcSearchParkings(q, L) {
+  const u = `/api/parkcheck/search?q=${encodeURIComponent(q)}&limit=50${L ? `&lat=${L.lat}&lng=${L.lng}` : ''}`;
+  const r = await getJSON(u, 20000);
+  for (const x of r.items || []) pc.extra.set(x.id, x);
+  return r;
+}
+const pcParkById = (id) => pc.parkings.find((p) => p.id === id) || pc.extra.get(id) || null;   // 화면이 가진 것(좌표 있는 곳) + 검색으로 받은 것
+const pcPark = () => pcParkById($('pcParking').value) || pc.parkings[0];
+const pcVehicle = () => {
+  const k = plateKeyOf($('pcPlateNo').value), byPlate = k ? pc.vehicles.find((v) => plateKeyOf(v.plateNo) === k) : null;
+  return byPlate || (pc.foundId && pc.vehicles.find((v) => v.id === pc.foundId)) || null;
+};
+function pcSpecHint() {
+  const v = pcVehicle(), el = $('pcSpec'), raw = $('pcPlateNo').value.trim();
+  el.classList.toggle('hit', !!v);
+  if (pc.search && !v) return;   // 검색을 맡겨 둔 동안은 그 안내를 둔다
+  const src = v && v.sourceUrl && /^https?:\/\//.test(v.sourceUrl) ? ` <a href="${escapeHtml(v.sourceUrl)}" target="_blank" rel="noopener">출처</a>` : '';
+  el.innerHTML = v ? `제원: ${escapeHtml(v.model || '차종 미기재')} · 전폭 ${fmt(v.widthMm)} · 전고 ${fmt(v.heightMm)}${v.lengthMm ? ' · 전장 ' + fmt(v.lengthMm) : ''}${v.weightKg ? ' · ' + fmt(v.weightKg) + 'kg' : ''} (${escapeHtml(v.source || '')})${src}${v.note ? `<br><span style="font-weight:500">${escapeHtml(v.note)}</span>` : ''}`
+    : raw ? '등록된 제원이 없습니다 — <b>제원 찾기</b>를 누르면 ANA가 차종을 알아보고 인터넷에서 제원을 찾아옵니다.' : '';
+  $('pcSpecFind').textContent = v ? '제원 다시 찾기' : '제원 찾기 (인터넷 검색)';
+}
+$('pcParking').onchange = () => {
+  try { localStorage.setItem('pc-parking', $('pcParking').value); } catch {}
+  if (pc.match) { pc.match.manual = true; pcLocShow(); }
+  pcEvaluate();
+};
+
+/* ---- 거리(주변 목록의 거리 표시용). 주차장은 주소 검색으로 고른다(POC — 사진 GPS로 자동 고르기는 뺐다). 좌표가 있는 주차장 중 가장 가까운 곳 ---- */
+function pcDistM(a, b) {   // 하버사인
+  const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+/* ---- 주변 기계식주차장 고르기: 위치를 알면 가까운 순(2km 안 20곳), 찾기는 전체에서 ---- */
+function pcNearOpen(why) {
+  $('pcNearWhy').hidden = !why; $('pcNearWhy').textContent = why || '';
+  pc.nearPicked = ''; $('pcNear').hidden = false; pcNearRender();
+}
+// 주소 검색(띄어 쓴 말이 모두 들어간 곳 — 도로명·지번·이름) / 검색어가 없으면 위치에서 2km 안 가까운 순. 고르고 확인하면 그 주차장으로
+function pcNearRender() {
+  const L = pc.loc, raw = ($('pcNearQ').value || '').trim(), cur = $('pcParking').value, R = pc.nearRes;
+  let list, words = !!raw;
+  if (words) list = R && !R.error ? R.items.map((p) => ({ p, d: p.distM ?? (L && p.lat != null ? pcDistM(L, p) : null) })) : [];
+  else list = L ? pc.parkings.filter((p) => p.lat != null && p.lng != null).map((p) => ({ p, d: pcDistM(L, p) })).filter((x) => x.d <= 2000).sort((a, b) => a.d - b.d) : [];
+  $('pcNearTitle').textContent = words ? `'${raw}' 검색 결과` : '주변 기계식주차장에서 고르기';
+  $('pcNearCount').textContent = words ? (!R ? '검색 중…' : R.error ? `검색하지 못했습니다 — ${R.error}` : R.total ? `${fmt(R.total)}곳 찾음${R.total > R.items.length ? ` — 앞 ${R.items.length}곳만 보입니다(주소를 더 자세히 넣으세요)` : ''}` : '') : (list.length ? `위치에서 가까운 순 ${fmt(Math.min(list.length, 50))}곳` : '');
+  $('pcNearList').innerHTML = list.length ? list.slice(0, 50).map(({ p, d }) => {
+    const lim = p.maxWidthMm != null && p.maxHeightMm != null ? `허용 폭 ${fmt(p.maxWidthMm)} · 높이 ${fmt(p.maxHeightMm)}${p.maxLengthMm ? ` · 길이 ${fmt(p.maxLengthMm)}` : ''}${p.maxWeightKg ? ` · 중량 ${fmt(p.maxWeightKg)}kg` : ''}` : '<span class="nolim">허용 규격 정보 없음</span>';
+    const on = p.id === (pc.nearPicked || cur);
+    return `<button type="button" data-pcpick="${escapeHtml(p.id)}" class="${on ? 'on' : ''}"><span class="l1">${escapeHtml(p.address || p.name)}${d != null ? `<span class="d">${fmt(d)}m</span>` : ''}</span>
+      <span class="l2">${[p.address2 && p.address2 !== p.address ? `지번 ${p.address2}` : '', p.kind, p.slots ? `${fmt(p.slots)}대` : ''].filter(Boolean).map(escapeHtml).join(' · ')}</span><span class="l2">${lim}</span></button>`;
+  }).join('') : (words && !R ? '' : `<div class="pc-empty">${words ? '맞는 주차장이 없습니다 — 주소를 줄이거나 다르게 넣어 보세요.' : L ? '2km 안에 위치가 있는 주차장이 없습니다 — 주소로 검색하세요.' : '위 칸에 주소를 넣고 검색하세요.'}</div>`);
+  pcNearShowPicked();
+}
+function pcNearShowPicked() {
+  const P = pcParkById(pc.nearPicked);
+  $('pcNearConfirm').hidden = false; $('pcNearOk').disabled = !P;
+  $('pcNearPicked').innerHTML = P ? `<b>${escapeHtml(P.address || P.name)}</b><br>${escapeHtml(P.kind || '')}${P.kind ? ' · ' : ''}${P.maxWidthMm != null && P.maxHeightMm != null ? `허용 폭 ${fmt(P.maxWidthMm)} · 높이 ${fmt(P.maxHeightMm)}mm` : '허용 규격 정보 없음'}` : '<span style="color:var(--text-sub)">목록에서 주차장을 고르고 확인을 누르세요.</span>';
+}
+$('pcParkForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const q = $('pcNearQ').value.trim(); pc.nearRes = null; pcNearOpen('');
+  if (!q) return;
+  try { const r = await pcSearchParkings(q, pc.loc); if (q === $('pcNearQ').value.trim()) pc.nearRes = r; } catch { if (q === $('pcNearQ').value.trim()) pc.nearRes = { error: '서버에 연결하지 못했습니다', items: [] }; }
+  pcNearRender();
+});
+$('pcNearClose').onclick = () => { $('pcNear').hidden = true; };
+$('pcNearList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pcpick]'); if (!b) return;
+  pc.nearPicked = b.dataset.pcpick;
+  $('pcNearList').querySelectorAll('[data-pcpick]').forEach((x) => x.classList.toggle('on', x === b));
+  pcNearShowPicked();
+});
+$('pcNearOk').onclick = () => {
+  const P = pcParkById(pc.nearPicked); if (!P) return;
+  const sel = $('pcParking');
+  if (![...sel.options].some((o) => o.value === P.id)) sel.insertAdjacentHTML('afterbegin', `<option value="${escapeHtml(P.id)}">${escapeHtml(P.name)}</option>`);
+  sel.value = P.id; try { localStorage.setItem('pc-parking', P.id); } catch {}
+  if (pc.match) pc.match.manual = P.id !== pc.match.id;
+  $('pcNear').hidden = true; $('pcNearQ').value = ''; pc.nearPicked = '';
+  pcLocShow(); pcEvaluate();
+};
+document.addEventListener('click', (e) => { if (e.target.closest('[data-pcnear]')) { if ($('pcNear').hidden) { pcNearOpen(''); $('pcNearQ').focus(); } else $('pcNear').hidden = true; } });
+function pcLocShow() { pcShowPark(); }   // 고른 주차장 표시(위치 안내는 뺐다)
+$('pcPlateNo').oninput = () => { pc.plateAuto = false; pcSpecHint(); pcEvaluate(); };
+try { const v = localStorage.getItem('pc-camh'); if (v) $('pcCamH').value = v; } catch {}
+$('pcCamH').oninput = () => { try { localStorage.setItem('pc-camh', $('pcCamH').value); } catch {} if (pc.rect) { pcDrawRect(); pcEvaluate(); } };
+$('pcPlate').onchange = () => { if (pc.rect) { pc.lines = null; pcRectify(); } };
+
+function pcStep(n) { $('pcSteps').querySelectorAll('span').forEach((s) => { const k = +s.dataset.s; s.className = k === n ? 'on' : k < n ? 'done' : ''; }); }
+pcStep(1);
+
+// 번호판 찾기 — 두 단계: (가) 어디쯤인지: 학습 모델(YOLO)의 상자(box)를 받거나, 없으면 규칙으로 찾는다
+//   (글자가 만드는 촘촘한 세로 경계를 가로로 이어 붙인 덩어리 중 번호판다운 것), (나) 정확한 네 꼭짓점: 그 둘레에서
+//   번호판 바탕 영역(밝은 바탕+어두운 글자, 또는 초록 구형처럼 어두운 바탕+밝은 글자)을 잡아 바깥 테두리 네 변에 직선을 맞추고 교점.
+// 돌려주는 것: { pts: [[x,y]×4 TL,TR,BR,BL], score, how } 또는 null
+function pcFindPlate(img, box) {
+  const W = img.width, H = img.height, d = img.data, N = W * H, g = new Uint8Array(N);
+  for (let i = 0; i < N; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+  const cands = box ? [{ ...box, w: box.x1 - box.x0 + 1, h: box.y1 - box.y0 + 1 }] : pcPlateCandidates(W, H, g);
+  for (const c of cands.slice(0, 5)) {   // 점수 순으로 다섯까지 — 꼭짓점이 확실히 잡히는 첫 후보
+    if (box) for (const sg of [1, -1]) { const pts = pcPlateEdges(W, H, g, c, sg); if (pts) {   // 모델 상자: 테두리 밝기 경계로(흰 차·파란 띠도, 초록 구형은 반대 방향)
+      let plate = null; for (const inv of [false, true]) { const q = pcPlateCorners(W, H, g, c, inv); if (q) { plate = pcPlateBlueBand(img, q); break; } }   // 흰 판 자체(가드 판별용)
+      return { pts: pcPlateBlueBand(img, pts), plate, score: c.score, how: 'model' }; } }
+    for (const inv of [false, true]) { const pts = pcPlateCorners(W, H, g, c, inv); if (pts) return { pts: pcPlateBlueBand(img, pts), score: c.score, how: (box ? 'model-region' : 'rule') + (inv ? '-inv' : '') }; }
+  }
+  return null;
+}
+// 새 번호판 왼쪽의 파란 띠(태극·KOR, 판 폭의 약 6%)는 밝기로는 어두운 차체와 구분이 안 돼 왼쪽 변이 띠 안쪽에 잡힌다 —
+// 그러면 판 폭이 약 5% 짧아져 모든 치수가 5% 크게 나온다. 왼쪽 변 바깥이 파랗게 이어지면 그 끝까지 왼쪽 변을 넓힌다
+function pcPlateBlueBand(img, q) {
+  const W = img.width, d = img.data, [tl, tr, br, bl] = q, pw = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]);
+  const ux = (tl[0] - tr[0]) / pw, uy = (tl[1] - tr[1]) / pw;   // 왼쪽으로 한 픽셀
+  const blue = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= img.height) return false; const i = (y * W + x) * 4; return d[i + 2] - Math.max(d[i], d[i + 1]) > 28; };
+  let k = 0;
+  for (let s = 1; s <= Math.ceil(pw * 0.1); s++) {   // 띠는 판 폭의 10%를 넘지 않는다
+    let hit = 0, n = 0;
+    for (let f = 0.2; f <= 0.8; f += 0.1) { const x = tl[0] + (bl[0] - tl[0]) * f + ux * s, y = tl[1] + (bl[1] - tl[1]) * f + uy * s; n++; if (blue(x, y)) hit++; }
+    if (hit / n >= 0.6) k = s; else if (s - k > 2) break;
+  }
+  if (!k) return q;
+  return [[tl[0] + ux * k, tl[1] + uy * k], tr, br, [bl[0] + ux * k, bl[1] + uy * k]];
+}
+// 상자(모델이 찾은 번호판 위치) 둘레에서 번호판 바깥 테두리 네 변을 밝기 경계로 찾는다 — 흰 차에 흰 번호판, 왼쪽 파란 띠(태극·KOR)가 있는 새 번호판도.
+// 1) 변마다 그 변을 가로지르는 짧은 선들 위에서 '바깥→안으로 밝아지는'(sign) 센 경계 자리들(부분 픽셀)
+// 2) 변마다 RANSAC으로 직선 후보를 셋까지(번호판 테두리, 범퍼·그릴 선, 액자…)
+// 3) 네 변 후보의 조합 중 위·아래가 나란하고, 좌·우가 (느슨하게) 나란하고, 모델 상자 변에 가깝고, 점이 많이 동의하는 것
+function pcPlateEdges(W, H, g, b, sign = 1) {   // sign 1: 안이 더 밝다(흰·노란 바탕), -1: 안이 더 어둡다(초록 구형)
+  const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+  const at = (x, y) => g[Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))];
+  const sm = (x, y) => (at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1) + 2 * at(x, y)) / 6;   // 잡음 줄이기
+  const peaks = (profile) => {   // 최대의 40% 이상인 국소 최대(부분 픽셀) 모두
+    let mx = 0; for (const p of profile) mx = Math.max(mx, p.v); if (mx < 10) return [];
+    const out = [];
+    for (let i = 1; i < profile.length - 1; i++) { const p = profile[i]; if (p.v >= mx * 0.4 && p.v >= profile[i - 1].v && p.v > profile[i + 1].v) {
+      const a = profile[i - 1].v, c = profile[i + 1].v, den = a - 2 * p.v + c; out.push(p.pos + (den ? 0.5 * (a - c) / den : 0) * (profile[i + 1].pos - p.pos)); } }
+    return out;
+  };
+  const pts = [[], [], [], []];   // 0 위, 1 오른쪽, 2 아래, 3 왼쪽 — [u(변 따라), v(변에 수직)]
+  const by = Math.round(bh * 0.35), bx = Math.round(bw * 0.12);
+  for (let x = Math.round(b.x0 + bw * 0.12); x <= b.x1 - bw * 0.12; x++) {
+    const top = [], bot = [];
+    for (let y = Math.round(b.y0 - by); y <= b.y0 + by; y++) top.push({ pos: y + 0.5, v: Math.max(0, sign * (sm(x, y + 1) - sm(x, y))) });
+    for (let y = Math.round(b.y1 - by); y <= b.y1 + by; y++) bot.push({ pos: y + 0.5, v: Math.max(0, sign * (sm(x, y) - sm(x, y + 1))) });
+    for (const t of peaks(top)) pts[0].push([x, t]); for (const u of peaks(bot)) pts[2].push([x, u]);
+  }
+  for (let y = Math.round(b.y0 + bh * 0.22); y <= b.y1 - bh * 0.22; y++) {
+    const lf = [], rt = [];
+    for (let x = Math.round(b.x0 - bx); x <= b.x0 + bx; x++) lf.push({ pos: x + 0.5, v: Math.max(0, sign * (sm(x + 1, y) - sm(x, y))) });
+    for (let x = Math.round(b.x1 - bx); x <= b.x1 + bx; x++) rt.push({ pos: x + 0.5, v: Math.max(0, sign * (sm(x, y) - sm(x + 1, y))) });
+    for (const l of peaks(lf)) pts[3].push([y, l]); for (const r of peaks(rt)) pts[1].push([y, r]);
+  }
+  const lines = (P, span) => {   // v = a + c·u 후보들. 정해진 순서로 점 두 개씩(재현 가능), 찾은 직선의 점을 빼고 다시
+    const out = []; let rest = P.slice();
+    const nU = new Set(P.map((p) => Math.round(p[0]))).size;   // 훑은 줄 수
+    for (let r = 0; r < 3 && rest.length >= 6; r++) {
+      const n = rest.length; let best = null;
+      for (let t = 0; t < 400; t++) {
+        const i = (t * 7919) % n, j = (t * 104729 + 13) % n; if (Math.abs(rest[i][0] - rest[j][0]) < span * 0.2) continue;
+        const c = (rest[j][1] - rest[i][1]) / (rest[j][0] - rest[i][0]); if (Math.abs(c) > 0.35) continue;   // 20°보다 기운 변은 아니다
+        const a = rest[i][1] - c * rest[i][0], inl = rest.filter((p) => Math.abs(p[1] - (a + c * p[0])) <= 1.2);
+        if (!best || inl.length > best.length) best = inl;
+      }
+      if (!best || new Set(best.map((p) => Math.round(p[0]))).size < Math.max(6, nU * 0.3)) break;
+      let su = 0, sv = 0, suu = 0, suv = 0; for (const [u, v] of best) { su += u; sv += v; suu += u * u; suv += u * v; }
+      const m = best.length, c = (m * suv - su * sv) / (m * suu - su * su || 1), a = (sv - c * su) / m;
+      out.push({ a, c, cover: new Set(best.map((p) => Math.round(p[0]))).size / nU });
+      const keep = new Set(best); rest = rest.filter((p) => !keep.has(p));
+    }
+    return out;
+  };
+  const C = [lines(pts[0], bw), lines(pts[1], bh), lines(pts[2], bw), lines(pts[3], bh)];
+  if (!C.every((l) => l.length)) return null;
+  const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+  let best = null, bs = -Infinity;
+  for (const T of C[0]) for (const R of C[1]) for (const B of C[2]) for (const Lf of C[3]) {
+    const yT = T.a + T.c * cx, yB = B.a + B.c * cx, xL = Lf.a + Lf.c * cy, xR = R.a + R.c * cy;
+    if (yB - yT < bh * 0.4 || xR - xL < bw * 0.6) continue;
+    const score = T.cover + R.cover + B.cover + Lf.cover
+      - 12 * Math.abs(T.c - B.c) - 3 * Math.abs(Lf.c - R.c)   // 위·아래는 나란하다. 좌·우는 원근 때문에 덜 나란할 수 있고, 비스듬히 찍으면 모서리가 직각이 아니다
+      - 1.5 * (Math.abs(yT - b.y0) + Math.abs(yB - b.y1)) / bh - 1.5 * (Math.abs(xL - b.x0) + Math.abs(xR - b.x1)) / bw;
+    if (score > bs) { bs = score; best = [T, R, B, Lf]; }
+  }
+  if (!best || bs < 1) return null;
+  const [T, R, B, Lf] = best;
+  const meet = (h, v) => { const x = (v.a + v.c * h.a) / (1 - v.c * h.c); return [x, h.a + h.c * x]; };   // h: y=a+cx, v: x=a+cy
+  const q = [meet(T, Lf), meet(T, R), meet(B, R), meet(B, Lf)];
+  if (!q.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]))) return null;
+  const qw = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2, qh = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2;
+  if (qw / qh < 1.4 || qw / qh > 7 || qw < bw * 0.7 || qw > bw * 1.3 || qh < bh * 0.45 || qh > bh * 1.6) return null;
+  return q;
+}
+function pcPlateCandidates(W, H, g) {
+  const N = W * H, gx = new Uint8Array(N), hist = new Uint32Array(256);
+  for (let y = 0; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, v = Math.abs(g[i + 1] - g[i - 1]); gx[i] = v; hist[v]++; }
+  let acc = 0, T = 255; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > N * 0.08) { T = Math.max(28, v); break; } }
+  const gap = Math.max(4, Math.round(W / 90)), E = new Uint8Array(N);
+  for (let y = 0; y < H; y++) { let last = -1e9; for (let x = 0; x < W; x++) { if (gx[y * W + x] >= T) { if (x - last <= gap) for (let k = last + 1; k < x; k++) E[y * W + k] = 1; E[y * W + x] = 1; last = x; } } }
+  const lab = new Int32Array(N), stack = new Int32Array(N), out = []; let id = 0;
+  for (let s = 0; s < N; s++) {
+    if (!E[s] || lab[s]) continue;
+    id++; let sp = 0, n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0; stack[sp++] = s; lab[s] = id;
+    while (sp) {
+      const i = stack[--sp], x = i % W, y = (i / W) | 0; n++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && E[i - 1] && !lab[i - 1]) { lab[i - 1] = id; stack[sp++] = i - 1; }
+      if (x < W - 1 && E[i + 1] && !lab[i + 1]) { lab[i + 1] = id; stack[sp++] = i + 1; }
+      if (y > 0 && E[i - W] && !lab[i - W]) { lab[i - W] = id; stack[sp++] = i - W; }
+      if (y < H - 1 && E[i + W] && !lab[i + W]) { lab[i + W] = id; stack[sp++] = i + W; }
+    }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1;
+    if (w >= W * 0.012 && w <= W * 0.6 && h >= 5 && w / h >= 0.8 && w / h <= 9 && n / (w * h) >= 0.3 && (y0 + y1) / 2 > H * 0.25) out.push({ x0, x1, y0, y1, w, h, n });
+  }
+  // 글자 묶음 사이 틈(예: '12가 3456')으로 나뉜 덩어리를 먼저 붙인다 — 같은 줄(세로 겹침 60% 이상), 틈이 높이의 1.5배 이내
+  out.sort((a, b) => a.x0 - b.x0);
+  for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+    const a = out[i], b = out[j], ov = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+    if (ov > 0.6 * Math.min(a.h, b.h) && b.x0 - a.x1 < 1.5 * Math.max(a.h, b.h) && b.x0 > a.x1 - 2) {
+      const m = { x0: a.x0, x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1), n: a.n + b.n };
+      m.w = m.x1 - m.x0 + 1; m.h = m.y1 - m.y0 + 1;
+      if (m.w / m.h <= 9) { out[i] = m; out.splice(j, 1); j = i; }
+    }
+  }
+  // 번호판다움 점수: 가로로 길고, 가운데 줄들의 밝기 전환(글자)이 많고, 대비가 크고, 가운데에 가까울수록
+  const scored = [];
+  for (const c of out) {
+    const { x0, x1, y0, y1, w, h, n } = c;
+    if (!(w >= W * 0.04 && w / h >= 1.6)) continue;
+    let trans = 0, lo = 255, hi = 0;
+    for (const fy of [0.35, 0.5, 0.65]) {
+      const y = Math.round(y0 + h * fy); let m = 0; for (let x = x0; x <= x1; x++) m += g[y * W + x]; m /= w;
+      let prev = g[y * W + x0] > m; for (let x = x0; x <= x1; x++) { const v = g[y * W + x]; if (v < lo) lo = v; if (v > hi) hi = v; const bb = v > m + 8 ? true : v < m - 8 ? false : prev; if (bb !== prev) { trans++; prev = bb; } }
+    }
+    trans /= 3;
+    if (trans < 6 || hi - lo < 60) continue;
+    const center = 1 - Math.min(1, Math.abs((x0 + x1) / 2 - W / 2) / (W / 2)) * 0.6;
+    scored.push({ x0, x1, y0, y1, w, h, score: Math.min(trans, 30) / 30 * Math.min(1, (hi - lo) / 160) * center * Math.min(1, n / (w * h) + 0.2) });
+  }
+  return scored.sort((a, b) => b.score - a.score);
+}
+function pcPlateCorners(W, H, g, best, inv) {
+  const ex = Math.round(best.w * 0.6), ey = Math.round(best.h * 1.6);
+  const X0 = Math.max(0, best.x0 - ex), X1 = Math.min(W - 1, best.x1 + ex), Y0 = Math.max(0, best.y0 - ey), Y1 = Math.min(H - 1, best.y1 + ey);
+  // 문턱: 후보 상자 안의 밝기를 두 무리로 가르는 Otsu, 문턱값은 두 무리 평균의 가운데
+  const hh = new Float64Array(256); let tot = 0;
+  for (let y = best.y0; y <= best.y1; y++) for (let x = best.x0; x <= best.x1; x++) { hh[g[y * W + x]]++; tot++; }
+  let sum = 0; for (let v = 0; v < 256; v++) sum += v * hh[v];
+  let wB = 0, sB = 0, bestV = 0, th = 128; for (let v = 0; v < 256; v++) { wB += hh[v]; if (!wB) continue; const wF = tot - wB; if (!wF) break; sB += v * hh[v]; const mB = sB / wB, mF = (sum - sB) / wF, bv = wB * wF * (mB - mF) ** 2; if (bv > bestV + 1e-6) { bestV = bv; th = (mB + mF) / 2; } }
+  const ww = X1 - X0 + 1, wh = Y1 - Y0 + 1, M = new Uint8Array(ww * wh), L2 = new Int32Array(ww * wh), st = new Int32Array(ww * wh);
+  for (let y = 0; y < wh; y++) for (let x = 0; x < ww; x++) M[y * ww + x] = (g[(Y0 + y) * W + X0 + x] > th) !== inv ? 1 : 0;   // inv: 어두운 쪽이 바탕(초록 구형 등)
+  const inside = [0]; let k = 0;
+  for (let s = 0; s < ww * wh; s++) {
+    if (!M[s] || L2[s]) continue; k++; inside[k] = 0; let sp = 0; st[sp++] = s; L2[s] = k;
+    while (sp) { const i = st[--sp], x = i % ww, y = (i / ww) | 0; if (X0 + x >= best.x0 && X0 + x <= best.x1 && Y0 + y >= best.y0 && Y0 + y <= best.y1) inside[k]++;
+      if (x > 0 && M[i - 1] && !L2[i - 1]) { L2[i - 1] = k; st[sp++] = i - 1; } if (x < ww - 1 && M[i + 1] && !L2[i + 1]) { L2[i + 1] = k; st[sp++] = i + 1; }
+      if (y > 0 && M[i - ww] && !L2[i - ww]) { L2[i - ww] = k; st[sp++] = i - ww; } if (y < wh - 1 && M[i + ww] && !L2[i + ww]) { L2[i + ww] = k; st[sp++] = i + ww; } }
+  }
+  let kb = 0; for (let j = 1; j <= k; j++) if (!kb || inside[j] > inside[kb]) kb = j;
+  if (!kb || inside[kb] < best.w * best.h * 0.25) return null;   // 바탕이라기엔 너무 작다(글자 쪽을 잡았다)
+  // 바탕 영역이 창 테두리에 닿으면 번호판 밖(흰 차체·벽)으로 번진 것 — 크기를 믿을 수 없다
+  for (let x = 0; x < ww; x++) if (L2[x] === kb || L2[(wh - 1) * ww + x] === kb) return null;
+  for (let y = 0; y < wh; y++) if (L2[y * ww] === kb || L2[y * ww + ww - 1] === kb) return null;
+  let tl = null, tr = null, br = null, bl = null, a = Infinity, b = -Infinity, c = -Infinity, e = Infinity;
+  for (let i = 0; i < ww * wh; i++) if (L2[i] === kb) { const x = X0 + (i % ww), y = Y0 + ((i / ww) | 0);
+    if (x + y < a) { a = x + y; tl = [x, y]; } if (x - y > b) { b = x - y; tr = [x, y]; } if (x + y > c) { c = x + y; br = [x, y]; } if (x - y < e) { e = x - y; bl = [x, y]; } }
+  // 꼭짓점 다듬기: 바깥 테두리 점(창 테두리에서 닿는 바깥과 맞닿은 점 — 글자 구멍 가장자리는 뺀다)을 네 변으로 나눠
+  // 각 변에 총최소제곱 직선을 맞추고 이웃 직선의 교점을 꼭짓점으로. 번호판에서 먼 지붕·바닥까지 늘려 쓰므로 1px도 중요하다
+  const rough = [tl, tr, br, bl], sides = [[], [], [], []];
+  const outside = new Uint8Array(ww * wh); { let sp = 0;
+    const push = (j) => { if (L2[j] !== kb && !outside[j]) { outside[j] = 1; st[sp++] = j; } };
+    for (let x = 0; x < ww; x++) { push(x); push((wh - 1) * ww + x); } for (let y = 0; y < wh; y++) { push(y * ww); push(y * ww + ww - 1); }
+    while (sp) { const j = st[--sp], x = j % ww, y = (j / ww) | 0; if (x > 0) push(j - 1); if (x < ww - 1) push(j + 1); if (y > 0) push(j - ww); if (y < wh - 1) push(j + ww); } }
+  const segD = (px, py, [ax, ay], [bx, by]) => { const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy || 1))); return [Math.hypot(px - ax - t * vx, py - ay - t * vy), t]; };
+  for (let i = 0; i < ww * wh; i++) {
+    if (L2[i] !== kb) continue; const x = i % ww, y = (i / ww) | 0;
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= ww || ny >= wh || !outside[ny * ww + nx]) continue;
+      const px = X0 + x + dx * 0.5, py = Y0 + y + dy * 0.5;
+      let bs = -1, bd = 1e9, bt = 0; for (let k2 = 0; k2 < 4; k2++) { const [dd, t] = segD(px, py, rough[k2], rough[(k2 + 1) % 4]); if (dd < bd) { bd = dd; bs = k2; bt = t; } }
+      if (bt > 0.12 && bt < 0.88 && bd < Math.max(6, best.h * 0.15)) sides[bs].push([px, py]);   // 모서리 근처(둥근 모서리)는 뺀다
+    }
+  }
+  const fit = (P) => { if (P.length < 8) return null; let mx = 0, my = 0; for (const [x, y] of P) { mx += x; my += y; } mx /= P.length; my /= P.length;
+    let sxx = 0, syy = 0, sxy = 0; for (const [x, y] of P) { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
+    const t = 0.5 * Math.atan2(2 * sxy, sxx - syy); return { c: [mx, my], v: [Math.cos(t), Math.sin(t)] }; };
+  const meet = (p, q) => { const det = p.v[0] * q.v[1] - p.v[1] * q.v[0]; if (Math.abs(det) < 1e-6) return null; const t = ((q.c[0] - p.c[0]) * q.v[1] - (q.c[1] - p.c[1]) * q.v[0]) / det; return [p.c[0] + t * p.v[0], p.c[1] + t * p.v[1]]; };
+  const lines = sides.map(fit);   // 0 위, 1 오른쪽, 2 아래, 3 왼쪽
+  if (!lines.every(Boolean)) return null;
+  const pts = [meet(lines[3], lines[0]), meet(lines[0], lines[1]), meet(lines[1], lines[2]), meet(lines[2], lines[3])];
+  if (!pts.every((q, i) => q && Math.hypot(q[0] - rough[i][0], q[1] - rough[i][1]) < Math.max(6, best.h * 0.5))) return null;
+  const qw = (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) + Math.hypot(pts[2][0] - pts[3][0], pts[2][1] - pts[3][1])) / 2;
+  const qh = (Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]) + Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1])) / 2;
+  if (qw < best.w * 0.8 || qw > best.w * 1.6 || qh < best.h * 0.5 || qh > best.h * 3.2 || qw / qh < 1.3 || qw / qh > 7) return null;
+  return pts;
+}
+// 번호판 글자 읽기 전처리: 네 꼭짓점으로 판을 반듯하게 펴고(긴 번호판은 왼쪽 파란 띠를 빼고) 크게 키워 흑백으로 — 글자는 검정, 바탕은 흰색
+function pcPlateCrop(img, pts, plate) {
+  const long = plate.w / plate.h > 3, OW = long ? 900 : 600, OH = Math.round(OW * plate.h / plate.w), pad = 24;
+  const x0 = long ? 0.075 : 0.04, x1 = 0.975, y0 = 0.06, y1 = 0.94;   // 판 안쪽(테두리·파란 띠 제외) 비율
+  const dst = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const Hm = pcHomography(dst, pts);                                 // 판 비율 좌표(0~1) → 원본 픽셀
+  const W = OW + pad * 2, H = OH + pad * 2, g = new Float32Array(OW * OH), d = img.data, sw = img.width, sh = img.height;
+  for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) {
+    const u0 = x0 + (x1 - x0) * (x + 0.5) / OW, v0 = y0 + (y1 - y0) * (y + 0.5) / OH, dd = Hm[6] * u0 + Hm[7] * v0 + 1;
+    const u = (Hm[0] * u0 + Hm[1] * v0 + Hm[2]) / dd, v = (Hm[3] * u0 + Hm[4] * v0 + Hm[5]) / dd;
+    const xi = Math.max(0, Math.min(sw - 2, u | 0)), yi = Math.max(0, Math.min(sh - 2, v | 0)), fx = u - xi, fy = v - yi, i = (yi * sw + xi) * 4, j = i + sw * 4;
+    const L = (k) => d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11;
+    g[y * OW + x] = (L(i) * (1 - fx) + L(i + 4) * fx) * (1 - fy) + (L(j) * (1 - fx) + L(j + 4) * fx) * fy;
+  }
+  // Otsu 문턱, 글자가 적은 쪽(보통 어두운 쪽)을 검정으로
+  const hist = new Float64Array(256); for (const v of g) hist[Math.max(0, Math.min(255, v | 0))]++;
+  let sum = 0; for (let v = 0; v < 256; v++) sum += v * hist[v];
+  let wB = 0, sB = 0, best = 0, th = 128; for (let v = 0; v < 256; v++) { wB += hist[v]; if (!wB) continue; const wF = g.length - wB; if (!wF) break; sB += v * hist[v]; const mB = sB / wB, mF = (sum - sB) / wF, b = wB * wF * (mB - mF) ** 2; if (b > best) { best = b; th = (mB + mF) / 2; } }
+  let dark = 0; for (const v of g) if (v < th) dark++;
+  const invert = dark > g.length / 2;   // 어두운 바탕에 밝은 글자(초록 구형 등)
+  // 글자가 아닌 것(아래 액자 줄·볼트 구멍·테두리 점) 빼기: 검은 덩어리 중 높이가 글자만 한 것만 남긴다
+  const ink = new Uint8Array(OW * OH); for (let i = 0; i < ink.length; i++) ink[i] = (g[i] < th) !== invert ? 1 : 0;
+  const lab = new Int32Array(OW * OH), st = new Int32Array(OW * OH), keep = [0], bb = [null]; let id = 0;
+  const minH = OH * (long ? 0.38 : 0.18), maxH = OH * 0.98;
+  for (let s0 = 0; s0 < ink.length; s0++) {
+    if (!ink[s0] || lab[s0]) continue; id++; let sp = 0, y0b = OH, y1b = 0, x0b = OW, x1b = 0, n = 0; st[sp++] = s0; lab[s0] = id;
+    while (sp) { const i = st[--sp], x = i % OW, y = (i / OW) | 0; n++; if (y < y0b) y0b = y; if (y > y1b) y1b = y; if (x < x0b) x0b = x; if (x > x1b) x1b = x;
+      if (x > 0 && ink[i - 1] && !lab[i - 1]) { lab[i - 1] = id; st[sp++] = i - 1; } if (x < OW - 1 && ink[i + 1] && !lab[i + 1]) { lab[i + 1] = id; st[sp++] = i + 1; }
+      if (y > 0 && ink[i - OW] && !lab[i - OW]) { lab[i - OW] = id; st[sp++] = i - OW; } if (y < OH - 1 && ink[i + OW] && !lab[i + OW]) { lab[i + OW] = id; st[sp++] = i + OW; } }
+    const hh = y1b - y0b + 1, ww = x1b - x0b + 1;
+    keep[id] = hh >= minH && hh <= maxH && ww < OW * 0.4 && ww / hh < 2.5 ? 1 : 0;   // 글자 높이, 가로로 긴 줄은 아님
+    bb[id] = [x0b, y0b, x1b, y1b];
+  }
+  // 한글(예: '보' = ㅂ + ㅗ)처럼 작은 조각으로 나뉜 글자는 남긴 글자들과 같은 줄(세로 범위) 안에 있으면 살린다 — 액자 줄·볼트 구멍은 줄 밖이라 빠진다
+  let ly0 = OH, ly1 = 0; for (let j = 1; j <= id; j++) if (keep[j]) { ly0 = Math.min(ly0, bb[j][1]); ly1 = Math.max(ly1, bb[j][3]); }
+  if (ly1 > ly0) { const tol = (ly1 - ly0) * 0.08;
+    for (let j = 1; j <= id; j++) if (!keep[j]) { const [a0, b0, a1, b1] = bb[j], hh = b1 - b0 + 1, ww = a1 - a0 + 1;
+      if (b0 >= ly0 - tol && b1 <= ly1 + tol && hh >= OH * 0.08 && ww < OW * 0.25 && ww * hh > OW * OH * 0.0008) keep[j] = 1; } }
+  const out = new Uint8ClampedArray(W * H * 4).fill(255);
+  for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) { const i = y * OW + x; if (ink[i] && keep[lab[i]]) { const o = ((y + pad) * W + x + pad) * 4; out[o] = out[o + 1] = out[o + 2] = 0; } }
+  return { width: W, height: H, data: out, long };
+}
+// 읽은 글자 → 번호판 모양(앞 2~3자리 숫자 + 한글 1자 + 숫자 4자리, 앞에 지역명이 붙기도)
+function pcParsePlate(text) {
+  const t = String(text || '').replace(/[^0-9가-힣]/g, '');
+  const m = t.match(/([가-힣]{2})?(\d{2,3})([가-힣])(\d{4})/) || t.match(/(\d{2,3})([가-힣])(\d{4})/);
+  if (!m) { const dg = t.match(/(\d{2,3})\D*(\d{4})$/); return dg ? { plate: '', front: dg[1], back: dg[2], raw: t } : { plate: '', raw: t }; }
+  const [front, mid, back] = m.length === 5 ? [m[2], m[3], m[4]] : [m[1], m[2], m[3]];
+  return { plate: `${m.length === 5 && m[1] ? m[1] : ''}${front}${mid}${back}`, front, mid, back, raw: t };
+}
+
+/* ---- 사진의 번호판 글자 읽기(tesseract.js 한글) → 차량 제원에서 찾기 → 없으면 ANA가 인터넷에서 제원 찾기 ----
+   글자 읽기는 앞 숫자를 1~2자 틀리기도 하지만 뒤 4자리는 잘 맞는다(실제 사진 5장 모두) — 그래서 뒤 4자리가 같고 앞이 2자 이내로 다른
+   등록 차량이 있으면 그 차로 본다(번호를 등록된 것으로 고친다) */
+let pcTessP = null;
+function pcLoadOcr() {
+  if (pcTessP) return pcTessP;
+  pcTessP = (async () => {
+    if (!window.Tesseract) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/models/tesseract.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('글자 읽기 엔진을 불러오지 못했습니다')); document.head.appendChild(sc); });
+    const w = await Tesseract.createWorker('kor', 1, { workerPath: '/models/worker.min.js', corePath: '/models/', langPath: '/models', workerBlobURL: false, gzip: true });
+    await w.setParameters({ tessedit_char_whitelist: '0123456789가나다라마거너더러머버서어저고노도로모보소오조구누두루무부수우주아바사자배하허호육해공국합서울부산대구인천광주대전울산경기강원충북남전제세종' });
+    return w;
+  })();
+  pcTessP.catch(() => { pcTessP = null; });
+  return pcTessP;
+}
+const pcEdit = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+function pcMatchVehicle(r) {   // → { v, how: 'exact'|'near' } 또는 null
+  if (!r || !r.back) return null;
+  const k = plateKeyOf(r.plate);
+  const ex = k && pc.vehicles.find((v) => plateKeyOf(v.plateNo).endsWith(k)); if (ex) return { v: ex, how: 'exact' };
+  // 비슷한 번호: 앞 숫자·한글·뒤 4자리를 각각 견줘 다른 글자 수가 2개 이하이고, 그런 차가 하나뿐일 때만(둘이면 고르지 않는다)
+  const sc = [];
+  for (const v of pc.vehicles) {
+    const m = plateKeyOf(v.plateNo).match(/(\d{2,3})([가-힣])(\d{4})$/); if (!m) continue;
+    const d = pcEdit(m[1], r.front || '') + (r.mid ? (m[2] === r.mid ? 0 : 1) : 1) + pcEdit(m[3], r.back);
+    sc.push({ v, d });
+  }
+  sc.sort((x, y) => x.d - y.d);
+  return sc.length && sc[0].d <= 2 && (sc.length === 1 || sc[1].d > sc[0].d) ? { v: sc[0].v, how: 'near' } : null;
+}
+// ANA가 사진에서 읽은 번호(제원 검색을 맡긴 그 사진일 때만): 사람이 직접 넣은 번호가 없으면 넣고, 등록 제원에서 찾는다
+function pcOnPlateRead(d) {
+  if (!pc.search || d.searchId !== pc.search.id || !d.plateNo) return;
+  const typed = $('pcPlateNo').value.trim() && !pc.plateAuto;
+  if (!typed) { $('pcPlateNo').value = d.plateNo; pc.plateAuto = true; }
+  const v = pcVehicle(), el = $('pcOcr'); el.hidden = false;
+  if (v) { pc.search = null; if (!$('pcModel').value.trim() || pc.modelAuto) { $('pcModel').value = v.model || ''; pc.modelAuto = true; }
+    el.className = 'pc-loc hit'; el.textContent = `ANA가 사진에서 읽은 번호 ${d.plateNo} → 차량 제원에 있는 차 ${v.plateNo} ${v.model || ''}`; }
+  else {
+    if (d.model && (!$('pcModel').value.trim() || pc.modelAuto)) { $('pcModel').value = d.model; pc.modelAuto = true; }   // ANA가 알아낸 차종
+    el.className = 'pc-loc warn'; el.textContent = `ANA가 사진에서 읽은 번호 ${d.plateNo}${d.model ? ` · 차종 ${d.model}` : ''} — 차량 제원에 없어 인터넷에서 ${d.model ? '이 차종의 ' : ''}제원을 찾는 중입니다(찾으면 채팅에 승인 카드, 승인하면 등록 제원에 들어옵니다).`;
+  }
+  pcSpecHint(); pcEvaluate();
+}
+async function pcReadPlate() {
+  const token = pc.autoToken, el = $('pcOcr');
+  if (!pc.pts || pc.pts.length !== 4 || !pc.src) return;
+  el.hidden = false; el.className = 'pc-loc'; el.textContent = '번호판 글자를 읽는 중… (처음 한 번은 글자 읽기 엔진을 불러오느라 몇 초 걸립니다)';
+  let text = '';
+  try {
+    const c = pcPlateCrop(pc.src, pc.pts, pcPlateMm()), cv = document.createElement('canvas'); cv.width = c.width; cv.height = c.height;
+    cv.getContext('2d').putImageData(new ImageData(c.data, c.width, c.height), 0, 0);
+    const w = await pcLoadOcr(); await w.setParameters({ tessedit_pageseg_mode: c.long ? '13' : '6' });   // 13 = 한 줄 그대로(7은 숫자를 덧붙여 읽는 일이 잦았다 — 실제 사진 4장: 13은 모두 맞음)
+    text = (await w.recognize(cv)).data.text;
+  } catch (e) { if (token === pc.autoToken) { el.className = 'pc-loc warn'; el.textContent = `번호판 글자를 읽지 못했습니다(${e.message || e}) — 차량번호를 직접 넣어 주세요.`; } return; }
+  if (token !== pc.autoToken) return;   // 그 사이 다른 사진
+  const r = pcParsePlate(text), M = pcMatchVehicle(r), typed = $('pcPlateNo').value.trim() && !pc.plateAuto;
+  pc.ocr = { ...r, match: M && M.v.id };
+  if (M) {
+    if (!typed) { $('pcPlateNo').value = M.v.plateNo; pc.plateAuto = true; }
+    if (!$('pcModel').value.trim() || pc.modelAuto) { $('pcModel').value = M.v.model || ''; pc.modelAuto = true; }
+    el.className = 'pc-loc hit';
+    el.textContent = `번호판 인식: ${r.plate || r.raw} → 차량 제원에 ${M.how === 'exact' ? '있는' : '비슷한 번호의'} 차 ${M.v.plateNo} ${M.v.model || ''}${M.how === 'near' ? ' (글자 읽기가 일부 틀려 등록 번호로 고쳤습니다 — 맞는지 확인하세요)' : ''}`;
+  } else if (r.plate) {
+    if (!typed) { $('pcPlateNo').value = r.plate; pc.plateAuto = true; }
+    el.className = 'pc-loc warn';
+    el.textContent = `번호판 인식: ${r.plate} — 차량 제원에 없어 ANA에게 차종과 제원을 찾아 달라고 했습니다(찾으면 채팅에 승인 카드가 뜨고, 승인하면 등록 제원에 들어옵니다). 번호가 틀렸으면 고쳐 주세요.`;
+  } else {
+    el.className = 'pc-loc warn';
+    el.textContent = `번호판 글자를 다 읽지 못했습니다(${r.raw || '빈칸'}) — ANA에게 사진으로 번호와 차종을 알아봐 달라고 했습니다. 직접 넣어도 됩니다.`;
+  }
+  pcSpecHint(); pcEvaluate();
+  // 이 번호의 제원 제안이 이미 승인을 기다리면 다시 찾지 않는다(승인하면 번호로 바로 이어진다)
+  const k = plateKeyOf($('pcPlateNo').value), waiting = !M && k && [...proposals.values()].find((p) => p.status === 'pending' && p.diff && [...(p.diff.add || []), ...(p.diff.update || [])].some((x) => plateKeyOf(x.plateNo) === k));
+  if (waiting) { el.className = 'pc-loc warn'; el.textContent = `번호판 인식: ${$('pcPlateNo').value} — 이 차의 제원이 채팅에서 승인을 기다리고 있습니다(제안 #${waiting.id}). 승인하면 등록 제원에 바로 들어옵니다.`; return; }
+  if (!M && !pc.searchAsked) { pc.searchAsked = true; $('pcSpecFind').click(); }   // 등록 제원에 없으면 인터넷에서(사진 1장에 한 번)
+}
+/* ---- 학습 모델(YOLOv11n 번호판 검출)을 브라우저에서 — 서버가 /models/에 받아 둔 파일을 쓴다. 처음 한 번만 불러온다 ---- */
+let pcOrtP = null;
+function pcLoadModel() {
+  if (pcOrtP) return pcOrtP;
+  pcOrtP = (async () => {
+    if (!window.ort) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/models/ort.wasm.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('모델 실행기를 불러오지 못했습니다')); document.head.appendChild(sc); });
+    ort.env.wasm.wasmPaths = location.origin + '/models/'; ort.env.wasm.numThreads = 1;
+    return ort.InferenceSession.create('/models/plate.onnx', { executionProviders: ['wasm'] });
+  })();
+  pcOrtP.catch(() => { pcOrtP = null; });
+  return pcOrtP;
+}
+async function pcDetectML(canvas) {   // → [{x0,y0,x1,y1,score}] 원본 픽셀 좌표, 점수 순
+  const sess = await pcLoadModel(), S = 640, k = Math.min(S / canvas.width, S / canvas.height);
+  const nw = Math.round(canvas.width * k), nh = Math.round(canvas.height * k), ox = (S - nw) >> 1, oy = (S - nh) >> 1;
+  const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  x.fillStyle = 'rgb(114,114,114)'; x.fillRect(0, 0, S, S); x.drawImage(canvas, ox, oy, nw, nh);
+  const px = x.getImageData(0, 0, S, S).data, inp = new Float32Array(3 * S * S);
+  for (let i = 0; i < S * S; i++) { inp[i] = px[i * 4] / 255; inp[S * S + i] = px[i * 4 + 1] / 255; inp[2 * S * S + i] = px[i * 4 + 2] / 255; }
+  const out = (await sess.run({ [sess.inputNames[0]]: new ort.Tensor('float32', inp, [1, 3, S, S]) }))[sess.outputNames[0]];
+  const n = out.dims[2], o = out.data, all = [];
+  for (let j = 0; j < n; j++) { const sc = o[4 * n + j]; if (sc < 0.2) continue; const cx = o[j], cy = o[n + j], w = o[2 * n + j], h = o[3 * n + j];
+    all.push({ x0: (cx - w / 2 - ox) / k, y0: (cy - h / 2 - oy) / k, x1: (cx + w / 2 - ox) / k, y1: (cy + h / 2 - oy) / k, score: sc }); }
+  all.sort((a, b) => b.score - a.score);
+  const iou = (a, b) => { const ix = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)), iy = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)), I = ix * iy; return I / ((a.x1 - a.x0) * (a.y1 - a.y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - I); };
+  const keep = []; for (const b of all) if (keep.every((q) => iou(q, b) < 0.5)) keep.push(b);
+  return keep.slice(0, 5);
+}
+
+/* ---- 전처리: YOLO11s-seg(COCO)로 사진에서 차량 객체만 뽑는다 ----
+   차·버스·트럭 중 크고 가운데에 있는 하나를 고르고, 마스크 계수 32개 × 원형 마스크(160×160)로 차 실루엣을 만든다.
+   이 마스크로 ① 펴진 사진에서 배경을 어둡게(차만 보이게) ② 차체 선을 마스크에서 잡는다 — 좌·우는 아래 45%(휠아치·펜더 높이 — 사이드미러는 그 위)의 가장 넓은 곳,
+   지붕은 마스크 맨 위, 바닥은 마스크 맨 아래(타이어가 땅에 닿는 곳). 규칙 방식(경계 세기)보다 배경·그림자에 덜 흔들린다 */
+let pcSegP = null;
+function pcLoadSeg() {
+  if (pcSegP) return pcSegP;
+  pcSegP = (async () => { await pcLoadModel(); return ort.InferenceSession.create('/models/car-seg.onnx', { executionProviders: ['wasm'] }); })();
+  pcSegP.catch(() => { pcSegP = null; });
+  return pcSegP;
+}
+// img: ImageData 같은 것(원본), run: (Float32Array 1×3×640×640) → { output0, output1 }
+async function pcSegCar(img, run) {
+  const S = 640, W = img.width, H = img.height, d = img.data, k = Math.min(S / W, S / H), nw = Math.round(W * k), nh = Math.round(H * k), ox = (S - nw) >> 1, oy = (S - nh) >> 1;
+  const inp = new Float32Array(3 * S * S).fill(114 / 255);
+  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {   // 레터박스(쌍선형 축소)
+    const u = Math.min(W - 1.001, (x + 0.5) / k - 0.5), v = Math.min(H - 1.001, (y + 0.5) / k - 0.5), x0 = Math.max(0, u | 0), y0 = Math.max(0, v | 0), fx = u - x0, fy = v - y0, i = (y0 * W + x0) * 4, j = i + W * 4, di = (y + oy) * S + x + ox;
+    for (let c = 0; c < 3; c++) inp[c * S * S + di] = ((d[i + c] * (1 - fx) + d[i + 4 + c] * fx) * (1 - fy) + (d[j + c] * (1 - fx) + d[j + 4 + c] * fx) * fy) / 255;
+  }
+  const out = await run(inp), o = out.output0.data, n = out.output0.dims[2], P = out.output1.data, M = 160;
+  let best = null, bs = 0;
+  for (let i = 0; i < n; i++) for (const cls of [2, 5, 7]) {   // car, bus, truck
+    const sc = o[(4 + cls) * n + i]; if (sc < 0.3) continue;
+    const cx = o[i], cy = o[n + i], w = o[2 * n + i], h = o[3 * n + i], u = w <= 2 && h <= 2 ? 1 : S, area = w * h / (u * u), center = 1 - Math.min(1, Math.abs(cx - u / 2) / (u / 2)) * 0.5;
+    const v = sc * Math.sqrt(area) * center; if (v > bs) { bs = v; best = { i, cls, score: sc, cx, cy, w, h }; }
+  }
+  if (!best) return null;
+  if (best.w <= 2 && best.h <= 2) { best.cx *= S; best.cy *= S; best.w *= S; best.h *= S; }   // 상자를 0~1 비율로 내보낸 모델(EdgeFirst 내보내기)
+  const coef = new Float32Array(32); for (let c = 0; c < 32; c++) coef[c] = o[(84 + c) * n + best.i];
+  const pm = new Float32Array(M * M); for (let c = 0; c < 32; c++) { const cc = coef[c], off = c * M * M; for (let q = 0; q < M * M; q++) pm[q] += cc * P[off + q]; }
+  const bx0 = best.cx - best.w / 2, bx1 = best.cx + best.w / 2, by0 = best.cy - best.h / 2, by1 = best.cy + best.h / 2;
+  const mask = new Uint8Array(W * H); let cnt = 0;
+  for (let y = 0; y < H; y++) { const ly = y * k + oy; if (ly < by0 || ly > by1) continue;
+    for (let x = 0; x < W; x++) { const lx = x * k + ox; if (lx < bx0 || lx > bx1) continue;
+      const px = Math.min(M - 1.001, Math.max(0, lx / 4 - 0.5)), py = Math.min(M - 1.001, Math.max(0, ly / 4 - 0.5)), x0 = px | 0, y0 = py | 0, fx = px - x0, fy = py - y0, q = y0 * M + x0;
+      const val = (pm[q] * (1 - fx) + pm[q + 1] * fx) * (1 - fy) + (pm[q + M] * (1 - fx) + pm[q + M + 1] * fx) * fy;
+      if (val > 0) { mask[y * W + x] = 1; cnt++; } } }   // 시그모이드 0.5 = 로짓 0
+  return cnt ? { mask, width: W, height: H, cls: best.cls, score: best.score, box: [(bx0 - ox) / k, (by0 - oy) / k, (bx1 - ox) / k, (by1 - oy) / k] } : null;
+}
+// 펴진 마스크(RW×RH) → 차체 선(번호판 중심 기준 mm)
+function pcSegLines(m, RW, RH) {
+  const F = PC_FRAME, mmX = (p) => p / F.s + F.x0, mmY = (p) => p / F.s + F.y0;
+  let top = -1, bot = -1; const rows = [];
+  for (let y = 0; y < RH; y++) { let l = -1, r = -1, c = 0; for (let x = 0; x < RW; x++) if (m[y * RW + x]) { if (l < 0) l = x; r = x; c++; } if (c > 3) { if (top < 0) top = y; bot = y; rows[y] = [l, r, c]; } }
+  if (top < 0 || bot - top < 20) return null;
+  const band0 = Math.round(bot - (bot - top) * 0.45);   // 아래 45%: 휠아치·펜더·범퍼(가장 넓은 곳, 땅에서 약 0.4~0.8m) — 사이드미러(0.9m 위)는 들어오지 않게
+  const L = [], R = [];
+  for (let y = band0; y <= bot; y++) if (rows[y] && rows[y][2] > (rows[y][1] - rows[y][0]) * 0.5) { L.push(rows[y][0]); R.push(rows[y][1] + 1); }
+  if (L.length < 5) return null;
+  L.sort((a, b) => a - b); R.sort((a, b) => a - b);
+  const l = L[Math.floor(L.length * 0.05)], r = R[Math.ceil(R.length * 0.95) - 1];   // 튀는 줄(그림자·낮은 미러 끝)은 버린다
+  return { l: mmX(l), r: mmX(r), t: mmY(top), b: mmY(bot + 1) };
+}
+/* ---- 사진을 올리면 바로: 번호판 크기 자동 인식 → 정면 보정 → 차체 선 → 판정. 점을 찍지 않는다 ----
+   1) 학습 모델이 번호판 위치(상자)를 찾고 → 그 둘레에서 테두리 네 변에 직선을 맞춰 정확한 네 꼭짓점
+   2) 모델을 못 쓰거나 꼭짓점이 안 잡히면 규칙 방식으로 사진 전체에서 찾기
+   3) 그래도 꼭짓점이 안 잡히면 모델 상자의 폭과 번호판 규격 비율로(기울기 보정 없이 — 신뢰도 낮음 표시) */
+async function pcAuto() {
+  const token = (pc.autoToken = (pc.autoToken || 0) + 1);
+  $('pcHint2').innerHTML = '번호판을 찾아 실측하는 중… <span style="color:var(--text-weak)">(처음 한 번은 번호판 인식 모델을 불러오느라 몇 초 걸립니다)</span>';
+  await new Promise((r) => setTimeout(r, 30));
+  let det = null, boxes = [], modelErr = '';
+  try { boxes = await pcDetectML(pc.img); } catch (e) { modelErr = e.message || String(e); }
+  if (token !== pc.autoToken) return;   // 그 사이 다른 사진을 올렸다
+  $('pcHint2').innerHTML = '차량 객체를 뽑는 중… <span style="color:var(--text-weak)">(YOLO11s-seg — 처음 한 번은 모델 41MB를 불러옵니다)</span>';
+  pc.seg = null;
+  try { const sess = await pcLoadSeg(); pc.seg = await pcSegCar(pc.src, async (inp) => { const r = await sess.run({ [sess.inputNames[0]]: new ort.Tensor('float32', inp, [1, 3, 640, 640]) }); return { output0: r[sess.outputNames[0]], output1: r[sess.outputNames[1]] }; }); }
+  catch (e) { pc.segErr = e.message || String(e); }
+  if (token !== pc.autoToken) return;
+  const W = pc.src.width, H = pc.src.height;
+  for (const b of boxes) {
+    const bx = { x0: Math.max(0, Math.round(b.x0)), y0: Math.max(0, Math.round(b.y0)), x1: Math.min(W - 1, Math.round(b.x1)), y1: Math.min(H - 1, Math.round(b.y1)), score: b.score };
+    if (bx.x1 - bx.x0 < 12 || bx.y1 - bx.y0 < 5) continue;
+    det = pcFindPlate(pc.src, bx); if (det) break;
+  }
+  if (!det) { try { det = pcFindPlate(pc.src); } catch {} if (det) det.score = Math.min(det.score * 2, 0.9); }
+  const sel = $('pcPlate'), was = sel.value;
+  if (!det && boxes.length) {   // 모델 상자만: 폭은 믿고, 높이는 규격 비율로
+    const b = boxes[0], bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+    if (bw / bh > 2.7) sel.value = '520x110'; else if (sel.value === '520x110') sel.value = '335x170';
+    const { w, h } = pcPlateMm(), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, hh = bw * h / w / 2;
+    det = { pts: [[b.x0, cy - hh], [b.x1, cy - hh], [b.x1, cy + hh], [b.x0, cy + hh]], score: 0.1, how: 'model-box' };
+  }
+  if (!det) {
+    pc.auto = null; pcDrawPhoto();
+    $('pcHint2').innerHTML = `<b>사진에서 번호판을 찾지 못했습니다</b>${modelErr ? ` (모델: ${escapeHtml(modelErr)})` : ''} — 번호판이 잘 보이게(정면에 가깝게, 가리지 않게) 다시 찍어 주세요. 급하면 번호판 네 꼭짓점을 눌러도 됩니다.`;
+    return;
+  }
+  pc.pts = pcOrder(det.pts);
+  if (det.how !== 'model-box') {   // 사진 속 번호판 가로세로비로 종류 짐작(긴 ≈ 4.7, 짧은·대형 ≈ 2)
+    const q = pc.pts, qw = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2, qh = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2;
+    if (qw / qh > 2.7) sel.value = '520x110'; else if (sel.value === '520x110') sel.value = '335x170';
+  }
+  if (det.how === 'model') pc.pts = pcPickPlateQuad(pc.pts, det.plate ? pcOrder(det.plate) : null);
+  pc.auto = { score: det.score, how: det.how, modelErr, plateGuess: sel.value !== was ? sel.options[sel.selectedIndex].text : '' };
+  pc.lines = null; pcDrawPhoto(); pcRectify(true);
+  pcReadPlate();
+}
+/* ---- ① 사진 ---- */
+$("pcPick").onclick = $("pcRepick").onclick = () => { pcLoadModel().catch(() => {}); $("pcFile").click(); };   // 사진 고르는 동안 인식 모델을 미리 불러온다
+$('pcFile').onchange = () => {
+  const f = $('pcFile').files[0]; if (!f) return; $('pcFile').value = '';
+  pc.photoFile = f; pc.focal = null;
+  f.slice(0, 256 * 1024).arrayBuffer().then((b) => { if (pc.photoFile !== f) return; pc.focal = { f35: pcExifFocal35(b) }; if (pc.rect) { pcUpdatePose(); pcDrawRect(); pcEvaluate(); } }).catch(() => {});
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    // 원본은 긴 변 2400px까지만 — 측정엔 충분하고 메모리를 아낀다
+    const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    pc.foundId = null; pc.search = null; pc.searchAsked = false; pc.ocr = null; $('pcOcr').hidden = true;
+    if (pc.plateAuto) { $('pcPlateNo').value = ''; pc.plateAuto = false; } if (pc.modelAuto) { $('pcModel').value = ''; pc.modelAuto = false; }
+    pc.img = c; pc.src = c.getContext('2d').getImageData(0, 0, c.width, c.height); pc.pts = []; pc.rect = null; pc.lines = null; pc.result = null;
+    URL.revokeObjectURL(url);
+    $('pcDrop').hidden = true; $('pcStep2').hidden = false; $('pcStep3').hidden = true; $('pcResult').hidden = true;
+    const cv = $('pcPhoto'); cv.width = c.width; cv.height = c.height;
+    pcDrawPhoto(); pcStep(2); pcAuto();
+  };
+  img.onerror = () => showErr('사진을 열 수 없습니다');
+  img.src = url;
+};
+
+/* ---- ② 번호판 꼭짓점 4개 (끌어서 고칠 수 있다) ---- */
+const PT_NAMES = ['왼쪽 위', '오른쪽 위', '오른쪽 아래', '왼쪽 아래'];
+function pcCanvasXY(cv, e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+function pcOrder(p) {   // 시계 방향으로 TL, TR, BR, BL
+  const cx = p.reduce((a, q) => a + q[0], 0) / 4, cy = p.reduce((a, q) => a + q[1], 0) / 4;
+  const s = p.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));   // -π..π: TL(왼위)부터
+  let i = 0, best = Infinity; s.forEach((q, j) => { const v = q[0] + q[1]; if (v < best) { best = v; i = j; } });
+  return [0, 1, 2, 3].map((k) => s[(i + k) % 4]);
+}
+function pcDrawPhoto(loupe) {
+  const cv = $('pcPhoto'), g = cv.getContext('2d'), u = cv.width / Math.max(1, cv.getBoundingClientRect().width || cv.width);
+  g.drawImage(pc.img, 0, 0);
+  if (pc.pts.length) {
+    g.lineWidth = 2 * u; g.strokeStyle = '#3182F6'; g.fillStyle = 'rgba(49,130,246,.18)';
+    g.beginPath(); pc.pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); if (pc.pts.length === 4) { g.closePath(); g.fill(); } g.stroke();
+    pc.pts.forEach((p, i) => { g.beginPath(); g.arc(p[0], p[1], 7 * u, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3 * u; g.strokeStyle = '#3182F6'; g.stroke();
+      g.fillStyle = '#3182F6'; g.font = `700 ${13 * u}px sans-serif`; g.fillText(String(i + 1), p[0] + 9 * u, p[1] - 9 * u); });
+  }
+  if (loupe) {   // 손가락 밑을 3배로 — 꼭짓점을 정확히 찍게
+    const R = 70 * u, z = 3, [x, y] = loupe, ox = x < cv.width / 2 ? cv.width - R - 10 * u : R + 10 * u, oy = R + 10 * u;
+    g.save(); g.beginPath(); g.arc(ox, oy, R, 0, 7); g.clip();
+    g.drawImage(pc.img, x - R / z, y - R / z, 2 * R / z, 2 * R / z, ox - R, oy - R, 2 * R, 2 * R);
+    g.strokeStyle = '#E0342B'; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(ox - 12 * u, oy); g.lineTo(ox + 12 * u, oy); g.moveTo(ox, oy - 12 * u); g.lineTo(ox, oy + 12 * u); g.stroke();
+    g.restore(); g.beginPath(); g.arc(ox, oy, R, 0, 7); g.lineWidth = 3 * u; g.strokeStyle = '#fff'; g.stroke();
+  }
+  const n = pc.pts.length;
+  $('pcHint2').innerHTML = n < 4 ? `번호판의 <b>네 꼭짓점</b>을 차례로 누르세요 (${n}/4 — 다음: ${PT_NAMES[n]}). 누른 채 움직이면 확대경이 나옵니다.` : '좋습니다. 점을 끌어 번호판 모서리에 정확히 맞춘 뒤 <b>정면 보정</b>을 누르세요.';
+  $('pcRectify').disabled = n < 4;
+}
+(() => {
+  const cv = $('pcPhoto');
+  cv.addEventListener('pointerdown', (e) => {
+    const [x, y] = pcCanvasXY(cv, e), u = cv.width / cv.getBoundingClientRect().width;
+    let i = pc.pts.findIndex((p) => Math.hypot(p[0] - x, p[1] - y) < 22 * u);
+    if (i < 0 && pc.pts.length < 4) { pc.pts.push([x, y]); i = pc.pts.length - 1; }
+    pc.drag = i; if (i >= 0) { cv.setPointerCapture(e.pointerId); pcDrawPhoto([x, y]); }
+  });
+  cv.addEventListener('pointermove', (e) => { if (pc.drag < 0) return; const xy = pcCanvasXY(cv, e); pc.pts[pc.drag] = xy; pcDrawPhoto(xy); });
+  const up = () => { if (pc.drag < 0) return; pc.drag = -1; if (pc.auto) pc.auto.edited = true; if (pc.pts.length === 4) pc.pts = pcOrder(pc.pts); pcDrawPhoto(); if (pc.rect) pcRectify(); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+})();
+$('pcResetPts').onclick = () => { pc.pts = []; pc.auto = null; pcDrawPhoto(); };
+
+/* ---- ③ 정면 보정: 4점 대응으로 호모그래피(8원 1차 연립) ---- */
+function pcHomography(from, to) {   // from[i] → to[i] 로 보내는 3×3 (h33 = 1)
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = from[i], [X, Y] = to[i];
+    A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X);
+    A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y);
+  }
+  for (let c = 0; c < 8; c++) {   // 부분 피벗 가우스 소거
+    let m = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+    [A[c], A[m]] = [A[m], A[c]]; [b[c], b[m]] = [b[m], b[c]];
+    if (Math.abs(A[c][c]) < 1e-12) return null;
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  return [...b.map((v, i) => v / A[i][i]), 1];
+}
+/* ---- 측정 모델: car-pred 보고서(2026-11-23)의 '번호판 깊이 방식'을 따른다 ----
+   번호판 평면에 펼쳐 잰 값(평면 실측)을 그대로 쓰면 번호판보다 뒤에 있는 차체가 원근 때문에 작게 잡혀
+   폭이 약 200mm(10%), 높이가 약 345mm 작게 나온다(보고서 '번호판 픽셀 비율' 방식의 실패).
+   그래서: ① 번호판 네 꼭짓점 + 규격 크기 + 카메라 초점거리로 카메라 자세를 풀어 번호판까지의 깊이 Zp, 카메라 높이, 요각(yaw)을 구하고
+   ② 폭: 좌·우 끝을 번호판 깊이 + δw 평면에서 다시 잰다(W_plate) — δw 0.49m(보고서: 합성 중앙값 0.56m, 실제 차는 0.07m 짧음)
+   ③ 높이: 숙임각을 모르는 휴대폰 사진이라 지면 보정(H_plate) 대신 '타이어 바닥 기준 상대 높이'(H_rel) —
+      지붕 끝은 번호판 깊이 + δh, 바닥(앞 타이어 접지)은 번호판 깊이 + δt 평면에서. 카메라의 위아래 위치는 4점 자세(PnP)로 풀면
+      번호판 꼭짓점 0.5px 흔들림에도 높이가 5~13% 흔들려(보고서도 PnP가 불안정하다고 함) 쓰지 않고, 촬영 높이(땅에서 카메라까지, 기본 1.3m)를
+      받아 앞 타이어 바닥선에서 거꾸로 구한다 — 촬영 높이가 ±200mm 틀려도 높이는 약 ±3%만 움직인다
+   작동 조건(보고서): 정면 |yaw| ≤ 3°, 520mm 긴 번호판, 일반 승용차·SUV. 벗어나면 결과에 주의를 붙인다. */
+const PC_MODEL = { dW: 490, dH: 1900, dT: 850, f35Default: 26, yawWarn: 8, camHDefault: 1300 };   // mm · δh·δt는 일반 승용차 기하에서 정한 값(현장 사진으로 다시 맞춘다)
+function pcExifFocal35(buf) {   // JPEG Exif의 35mm 환산 초점거리(태그 0xA405) — 없으면 null
+  try {
+    const v = new DataView(buf); if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o + 4 < v.byteLength) {
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949, u16 = (p) => v.getUint16(t + p, le), u32 = (p) => v.getUint32(t + p, le);
+        const ifd = (p) => { const n = u16(p), out = {}; for (let i = 0; i < n; i++) { const e = p + 2 + i * 12; out[u16(e)] = e + 8; } return out; };
+        const sub = ifd(u32(4))[0x8769]; if (!sub) return null;
+        const f = ifd(u32(sub))[0xA405]; if (!f) return null;
+        const val = u16(f); return val > 5 && val < 400 ? val : null;
+      }
+      if ((m & 0xFF00) !== 0xFF00) break; o += 2 + len;
+    }
+  } catch {}
+  return null;
+}
+// 번호판 평면(mm, 번호판 중심 원점, x 오른쪽 · y 아래) → 원본 픽셀 호모그래피와 초점거리로 카메라 자세를 푼다
+function pcPose(Hpl, fpx, cx, cy) {
+  const Ki = (a) => [(a[0] - cx * a[2]) / fpx, (a[1] - cy * a[2]) / fpx, a[2]];
+  const col = (j) => Ki([Hpl[j], Hpl[3 + j], Hpl[6 + j]]);
+  let b1 = col(0), b2 = col(1), b3 = col(2);
+  const n = (a) => Math.hypot(a[0], a[1], a[2]), lam = 2 / (n(b1) + n(b2));
+  let r1 = b1.map((x) => x * lam), r2 = b2.map((x) => x * lam), t = b3.map((x) => x * lam);
+  if (t[2] < 0) { r1 = r1.map((x) => -x); r2 = r2.map((x) => -x); t = t.map((x) => -x); }   // 번호판이 카메라 앞에 오게
+  const r3 = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]];
+  const C = [-(r1[0] * t[0] + r1[1] * t[1] + r1[2] * t[2]), -(r2[0] * t[0] + r2[1] * t[1] + r2[2] * t[2]), -(r3[0] * t[0] + r3[1] * t[1] + r3[2] * t[2])];   // 번호판 좌표의 카메라 위치
+  const zp = Math.abs(C[2]);                                  // 번호판 평면까지 깊이(mm)
+  const yaw = Math.atan2(Math.abs(r3[0]), Math.abs(r3[2])) * 180 / Math.PI;   // 번호판 면이 카메라를 정면으로 보지 않는 정도
+  return { zp, camX: C[0], camY: C[1], yaw };
+}
+// 펼친 평면에서 맞춘 선(l·r·t·b, mm) → 보고서 모델로 보정한 폭·높이
+function pcMeasure3D(L, pose, camH) {
+  const wPlane = L.r - L.l, hPlane = L.b - L.t;
+  if (!pose || !(pose.zp > 500)) return { w: wPlane, h: hPlane, wPlane, hPlane, ok: false };
+  const z = pose.zp, M = PC_MODEL, G = camH || M.camHDefault;
+  const a = L.b - G * z / (z + M.dT);                                               // 카메라의 위아래 위치(번호판 평면 y, mm) — 앞 타이어 바닥선과 촬영 높이에서
+  const w = wPlane * (z + M.dW) / z;                                                // W_plate
+  const h = ((L.b - a) * (z + M.dT) - (L.t - a) * (z + M.dH)) / z;                  // H_rel(타이어 바닥 기준)
+  return { w, h, wPlane, hPlane, ok: true, zp: z, yaw: pose.yaw, camY: a, camH: G };
+}
+const pcCamH = () => { const v = Number($('pcCamH').value); return v >= 0.3 && v <= 3 ? Math.round(v * 1000) : PC_MODEL.camHDefault; };
+function pcUpdatePose() {
+  if (!pc.Hpl || !pc.img) return;
+  const f35 = (pc.focal && pc.focal.f35) || PC_MODEL.f35Default, fpx = f35 / 43.27 * Math.hypot(pc.img.width, pc.img.height);
+  pc.pose = pcPose(pc.Hpl, fpx, pc.img.width / 2, pc.img.height / 2); pc.pose.f35 = f35; pc.pose.fSrc = pc.focal && pc.focal.f35 ? '사진 Exif' : '기본값(휴대폰 26mm)';
+}
+// 판 경계 고르기: 바깥 경계(G, 밝기 경계 직선)와 흰 판 영역(P)을 견줘, G가 판 밖의 것(번호판 가드 문구 띠·위쪽의 엉뚱한 경계)을
+// 함께 잡았으면 흰 판 P를 쓴다. 크기는 늘 번호판 규격(긴 번호판 520×110) — 실제 사진 6장: 판만 3, 판 밖이 섞여 P로 3
+function pcPickPlateQuad(G, P) {
+  if (!P) return G;
+  const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), wd = (q) => (len(q[0], q[1]) + len(q[3], q[2])) / 2, ht = (q) => (len(q[0], q[3]) + len(q[1], q[2])) / 2;
+  const rw = wd(G) / wd(P), rh = ht(G) / ht(P);
+  return Math.abs(rw - 1) < 0.012 && Math.abs(rh - 1) < 0.07 ? G : P;
+}
+function pcPlateMm() { const [w, h] = $('pcPlate').value.split('x').map(Number); return { w, h }; }
+function pcRectify(auto) {
+  const F = PC_FRAME, { w, h } = pcPlateMm();
+  const W = Math.round((F.x1 - F.x0) * F.s), H = Math.round((F.y1 - F.y0) * F.s);
+  const px = (xm, ym) => [(xm - F.x0) * F.s, (ym - F.y0) * F.s];
+  const dst = [px(-w / 2, -h / 2), px(w / 2, -h / 2), px(w / 2, h / 2), px(-w / 2, h / 2)];
+  const Hm = pcHomography(dst, pc.pts);   // 펴진 사진의 픽셀 → 원본 픽셀(역사상으로 채운다)
+  if (!Hm) return showErr('꼭짓점 네 개가 한 줄에 있습니다 — 다시 찍어 주세요');
+  // 번호판 평면 mm → 원본 픽셀 = Hm · (mm → 펼친 픽셀). 초점거리(Exif 35mm 환산, 없으면 26mm)로 카메라 자세를 푼다
+  { const Sm = [F.s, 0, -F.x0 * F.s, 0, F.s, -F.y0 * F.s, 0, 0, 1], mul = (A, B) => [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]));
+    pc.Hpl = mul(Hm, Sm); pcUpdatePose(); }
+  const S = pc.src, sw = S.width, sh = S.height, sd = S.data, out = new ImageData(W, H), od = out.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const d = Hm[6] * x + Hm[7] * y + 1, u = (Hm[0] * x + Hm[1] * y + Hm[2]) / d, v = (Hm[3] * x + Hm[4] * y + Hm[5]) / d, o = (y * W + x) * 4;
+    if (d <= 0 || u < 0 || v < 0 || u >= sw - 1 || v >= sh - 1) { od[o + 3] = 0; continue; }   // 원본에 없는 곳 — 투명(경계 추정에서 뺀다)
+    const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0, i = (y0 * sw + x0) * 4, j = i + sw * 4;   // 쌍선형 보간
+    for (let c = 0; c < 3; c++) od[o + c] = (sd[i + c] * (1 - fx) + sd[i + 4 + c] * fx) * (1 - fy) + (sd[j + c] * (1 - fx) + sd[j + 4 + c] * fx) * fy;
+    od[o + 3] = 255;
+  }
+  // 차량 마스크도 같은 사상으로 펴고, 배경은 어둡게(차만 보이게)
+  let segR = null;
+  if (pc.seg && pc.seg.width === sw) {
+    segR = new Uint8Array(W * H); const sm = pc.seg.mask;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = Hm[6] * x + Hm[7] * y + 1, u = Math.round((Hm[0] * x + Hm[1] * y + Hm[2]) / d), v = Math.round((Hm[3] * x + Hm[4] * y + Hm[5]) / d);
+      if (d > 0 && u >= 0 && v >= 0 && u < sw && v < sh && sm[v * sw + u]) segR[y * W + x] = 1; }
+    for (let i = 0; i < W * H; i++) if (!segR[i] && od[i * 4 + 3]) { od[i * 4] *= 0.35; od[i * 4 + 1] *= 0.35; od[i * 4 + 2] *= 0.35; }
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(out, 0, 0);
+  pc.rect = c; const cv = $('pcRect'); cv.width = W; cv.height = H;
+  if (!pc.lines) { const sl = segR && pcSegLines(segR, W, H); pc.lines = sl || pcAutoLines(out); pc.linesFrom = sl ? 'seg' : 'rule'; }
+  $('pcStep3').hidden = false; pcStep(3); pcDrawRect(); pcEvaluate();
+  setTimeout(() => $(auto ? 'pcResult' : 'pcStep3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+}
+// 차체 끝 자동 추정(경계 세기 투영) — 출발점일 뿐, 사람이 선을 맞춘다. 값은 번호판 중심 기준 mm
+// 펴진 사진 밖(원본에 없는 곳, alpha 0)은 경계로 치지 않는다. 좌·우는 차폭 범위 안에서 가장 센 세로 경계,
+// 지붕은 위쪽 범위에서 센 가로 경계 중 가장 위, 바닥은 바퀴 열에서 센 가로 경계 중 가장 아래
+function pcAutoLines(img) {
+  const F = PC_FRAME, W = img.width, H = img.height, d = img.data, g = new Float32Array(W * H), ok = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) { g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; ok[i] = d[i * 4 + 3] > 0 ? 1 : 0; }
+  const X = (mm) => Math.max(1, Math.min(W - 2, Math.round((mm - F.x0) * F.s))), Y = (mm) => Math.max(1, Math.min(H - 2, Math.round((mm - F.y0) * F.s)));
+  const mmX = (p) => p / F.s + F.x0, mmY = (p) => p / F.s + F.y0;
+  const gxAt = (x, y) => { const i = y * W + x; return ok[i - 1] && ok[i + 1] ? Math.abs(g[i + 1] - g[i - 1]) : 0; };
+  const gyAt = (x, y) => { const i = y * W + x; return ok[i - W] && ok[i + W] ? Math.abs(g[i + W] - g[i - W]) : 0; };
+  const smooth = (a) => a.map((_, i) => ((a[i - 2] || 0) + (a[i - 1] || 0) * 2 + a[i] * 3 + (a[i + 1] || 0) * 2 + (a[i + 2] || 0)) / 9);
+  const col = new Float32Array(W);
+  for (let y = Y(-700); y < Y(300); y++) for (let x = 1; x < W - 1; x++) col[x] += gxAt(x, y);
+  const cs = smooth(col);
+  const argmax = (arr, a, b) => { let bi = -1, bv = 0; for (let i = Math.min(a, b); i <= Math.max(a, b); i++) if (arr[i] > bv) { bv = arr[i]; bi = i; } return bi; };
+  const L = argmax(cs, X(-1300), X(-700)), R = argmax(cs, X(700), X(1300));
+  const l = L > 0 ? mmX(L) : -900, r = R > 0 ? mmX(R) : 900;
+  // 지붕: 차폭 안쪽 가운데 열들의 가로 경계, 센 것(최대의 45% 이상) 중 가장 위
+  const row = new Float32Array(H), c0 = X(l * 0.6), c1 = X(r * 0.6);
+  for (let y = 1; y < H - 1; y++) { let n = 0, v = 0; for (let x = c0; x <= c1; x++) { if (ok[y * W + x]) { v++; if (gyAt(x, y) > 24) n++; } } row[y] = v > (c1 - c0) * 0.3 ? n / v : 0; }   // 그 줄에서 경계가 덮는 비율 — 지붕은 폭 전체에 걸친다(잡음·무늬는 띄엄띄엄)
+  const rs = smooth(row);
+  const firstStrong = (arr, a, b, step, frac) => { let mx = 0; for (let i = a; i !== b; i += step) mx = Math.max(mx, arr[i]); if (!mx) return -1;
+    for (let i = a; i !== b; i += step) if (arr[i] >= mx * frac && arr[i] >= (arr[i - 1] || 0) && arr[i] >= (arr[i + 1] || 0)) return i; return -1; };
+  const T = firstStrong(rs, Y(-2200), Y(-600), 1, 0.45);
+  // 바닥: 좌·우 바퀴 열(차체 끝에서 안쪽 80~380mm)의 가로 경계, 센 것 중 가장 아래
+  const wrow = new Float32Array(H);
+  for (let y = 1; y < H - 1; y++) { for (let x = X(l + 80); x <= X(l + 380); x++) wrow[y] += gyAt(x, y); for (let x = X(r - 380); x <= X(r - 80); x++) wrow[y] += gyAt(x, y); }
+  const ws = smooth(wrow);
+  const G = firstStrong(ws, Y(850), Y(100), -1, 0.45);
+  return { l, r, t: T > 0 ? mmY(T) : -1100, b: G > 0 ? mmY(G) : 450 };
+}
+function pcDrawRect() {
+  const F = PC_FRAME, cv = $('pcRect'), g = cv.getContext('2d'), W = cv.width, H = cv.height, u = W / Math.max(1, cv.getBoundingClientRect().width || W);
+  const X = (mm) => (mm - F.x0) * F.s, Y = (mm) => (mm - F.y0) * F.s, L = pc.lines;
+  g.drawImage(pc.rect, 0, 0);
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1;
+  for (let m = Math.ceil(F.x0 / 500) * 500; m <= F.x1; m += 500) { g.beginPath(); g.moveTo(X(m), 0); g.lineTo(X(m), H); g.stroke(); }
+  for (let m = Math.ceil(F.y0 / 500) * 500; m <= F.y1; m += 500) { g.beginPath(); g.moveTo(0, Y(m)); g.lineTo(W, Y(m)); g.stroke(); }
+  const { w, h } = pcPlateMm(); g.strokeStyle = '#3182F6'; g.lineWidth = 2 * u; g.strokeRect(X(-w / 2), Y(-h / 2), w * F.s, h * F.s);
+  const line = (vert, mm, color, label) => {
+    g.strokeStyle = color; g.lineWidth = 2.5 * u; g.setLineDash([10 * u, 6 * u]); g.beginPath();
+    if (vert) { g.moveTo(X(mm), 0); g.lineTo(X(mm), H); } else { g.moveTo(0, Y(mm)); g.lineTo(W, Y(mm)); }
+    g.stroke(); g.setLineDash([]);
+    g.font = `700 ${13 * u}px sans-serif`; const tw = g.measureText(label).width + 10 * u, lx = vert ? X(mm) - tw / 2 : 8 * u, ly = vert ? 8 * u : Y(mm) - 22 * u;
+    g.fillStyle = color; g.fillRect(lx, ly, tw, 20 * u); g.fillStyle = '#fff'; g.fillText(label, lx + 5 * u, ly + 15 * u);
+  };
+  line(true, L.l, '#FF8A00', '좌'); line(true, L.r, '#FF8A00', '우'); line(false, L.t, '#16C47F', '지붕'); line(false, L.b, '#16C47F', '바닥');
+  // 치수
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.font = `800 ${16 * u}px sans-serif`;
+  const M3 = pcMeasure3D(L, pc.pose, pcCamH()), tW = `차폭 ${fmt(M3.w)}mm`, tH = `차고 ${fmt(M3.h)}mm${M3.ok ? ` · 거리 ${(M3.zp / 1000).toFixed(1)}m` : ''}`;
+  const bx = (X(L.l) + X(L.r)) / 2, by = Y(L.t) + 34 * u;
+  [[tW, bx, by], [tH, bx, by + 26 * u]].forEach(([t, x, y]) => { const tw = g.measureText(t).width; g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(x - tw / 2 - 6 * u, y - 18 * u, tw + 12 * u, 24 * u); g.fillStyle = '#fff'; g.fillText(t, x - tw / 2, y); });
+}
+(() => {
+  const cv = $('pcRect');
+  const pick = (x, y) => {
+    const F = PC_FRAME, u = cv.width / cv.getBoundingClientRect().width, L = pc.lines, X = (mm) => (mm - F.x0) * F.s, Y = (mm) => (mm - F.y0) * F.s;
+    const c = [['l', Math.abs(X(L.l) - x)], ['r', Math.abs(X(L.r) - x)], ['t', Math.abs(Y(L.t) - y)], ['b', Math.abs(Y(L.b) - y)]].sort((a, b) => a[1] - b[1])[0];
+    return c[1] < 26 * u ? c[0] : null;
+  };
+  cv.addEventListener('pointerdown', (e) => { if (!pc.lines) return; const [x, y] = pcCanvasXY(cv, e); pc.ldrag = pick(x, y); if (pc.ldrag) cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', (e) => {
+    const [x, y] = pcCanvasXY(cv, e);
+    if (!pc.ldrag) { cv.style.cursor = pc.lines && pick(x, y) ? (/[lr]/.test(pick(x, y)) ? 'ew-resize' : 'ns-resize') : 'default'; return; }
+    if (pc.auto) pc.auto.edited = true;
+    const F = PC_FRAME; pc.lines[pc.ldrag] = /[lr]/.test(pc.ldrag) ? x / F.s + F.x0 : y / F.s + F.y0;
+    pcDrawRect(); pcEvaluate();
+  });
+  const up = () => { pc.ldrag = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+})();
+
+/* ---- ④ 판정: 실측 + 여유 ≤ 상한 / 등록 제원도 상한 안 / 이유를 말로 ---- */
+function pcEvaluate() {
+  pcShowPark();
+  if (!pc.lines || !pc.rect) { $('pcResult').hidden = true; return; }
+  const P = pcPark(); if (!P) return;
+  const L = pc.lines, M3 = pcMeasure3D(L, pc.pose, pcCamH()), wMm = Math.round(M3.w), hMm = Math.round(M3.h), m = PC_HEIGHT_MARGIN, mW = pcWidthMargin(P), V = pcVehicle();   // m: 높이 여유 10cm, mW: 여유폭
+  const reasons = [], notes = [];
+  if (P.maxWidthMm == null || P.maxHeightMm == null) reasons.push(`${P.name}의 허용 규격(차폭·차고) 정보가 없어 판정할 수 없습니다 — 현황 데이터에 규격을 채우거나 다른 주차장을 고르세요`);
+  else if (wMm + mW > P.maxWidthMm) reasons.push(`차폭 실측 ${fmt(wMm)}mm + 여유폭 ${mW / 10}cm(허용 중량 ${P.maxWeightKg ? fmt(P.maxWeightKg) + 'kg' : '정보 없음'} → ${P.maxWeightKg >= 2000 ? '2,000kg 이상' : '2,000kg 미만'})가 허용 폭 ${fmt(P.maxWidthMm)}mm를 ${fmt(wMm + mW - P.maxWidthMm)}mm 넘습니다`);
+  if (P.maxHeightMm != null && hMm + m > P.maxHeightMm) reasons.push(`차고 실측 ${fmt(hMm)}mm + 높이 여유 ${m / 10}cm가 허용 높이 ${fmt(P.maxHeightMm)}mm를 ${fmt(hMm + m - P.maxHeightMm)}mm 넘습니다`);
+  const err = (a, b) => (b ? (a - b) / b * 100 : null);
+  const eW = V ? err(wMm, V.widthMm) : null, eH = V ? err(hMm, V.heightMm) : null;
+  if (V) {
+    if (P.maxWidthMm != null && V.widthMm + mW > P.maxWidthMm) reasons.push(`등록 제원 전폭 ${fmt(V.widthMm)}mm + 여유폭 ${mW / 10}cm가 허용 ${fmt(P.maxWidthMm)}mm보다 큽니다`);
+    if (P.maxHeightMm != null && V.heightMm + m > P.maxHeightMm) reasons.push(`등록 제원 전고 ${fmt(V.heightMm)}mm + 높이 여유 ${m / 10}cm가 허용 ${fmt(P.maxHeightMm)}mm보다 큽니다`);
+    if (P.maxLengthMm && V.lengthMm > P.maxLengthMm) reasons.push(`등록 제원 전장 ${fmt(V.lengthMm)}mm가 허용 ${fmt(P.maxLengthMm)}mm보다 깁니다`);
+    if (P.maxWeightKg && V.weightKg > P.maxWeightKg) reasons.push(`등록 제원 중량 ${fmt(V.weightKg)}kg이 허용 ${fmt(P.maxWeightKg)}kg보다 무겁습니다`);
+    if (Math.abs(eW) > 5 || Math.abs(eH) > 5) notes.push('오차율이 5%를 넘습니다 — 번호판 꼭짓점과 차체 선 위치, 번호판 종류를 다시 확인하세요.');
+  } else notes.push('전장·중량은 정면 사진으로 잴 수 없습니다 — 차량 제원을 등록하면 함께 판정하고 오차율도 보입니다.');
+  // 측정 모델(보고서)의 작동 조건
+  if (M3.ok) {
+    notes.push(`측정 모델(car-pred 보고서 번호판 깊이 방식): 번호판까지 ${(M3.zp / 1000).toFixed(2)}m · 촬영 높이 ${(M3.camH / 1000).toFixed(2)}m · 초점거리 ${pc.pose.f35}mm(${pc.pose.fSrc}) · 번호판 평면 그대로면 폭 ${fmt(M3.wPlane)}·높이 ${fmt(M3.hPlane)}mm → 깊이 보정 폭 ${fmt(M3.w)}·높이 ${fmt(M3.h)}mm.`);
+    if (pc.pose.fSrc !== '사진 Exif') notes.push('사진에 초점거리 정보(Exif)가 없어 26mm로 가정했습니다 — 메신저로 받았거나 잘라낸 사진이면 거리가 틀려 폭·높이가 크게 어긋납니다. 휴대폰 원본 사진을 올리세요.');
+    if (M3.zp < 3000 || M3.zp > 7300) notes.push(`번호판까지 ${(M3.zp / 1000).toFixed(1)}m로 계산됐습니다 — 측정 모델은 3~7.3m에서 검증됐습니다(가까우면 범퍼 모서리가 가장 넓게 보여 폭이 크게 나옴). 번호판에서 약 4m 떨어져 찍으세요.`);
+    if (M3.yaw > PC_MODEL.yawWarn) notes.push(`정면에서 약 ${M3.yaw.toFixed(0)}° 비스듬히 찍힌 것으로 보입니다 — 모델은 정면(3° 이내)을 가정합니다(10°면 폭이 8~12% 크게 나옴). 정면에서 다시 찍으세요.`);
+  } else notes.push('카메라 자세를 풀지 못해 평면 실측값을 썼습니다 — 폭·높이가 실제보다 작게(약 10%) 나올 수 있습니다. 번호판 꼭짓점을 확인하세요.');
+  if ($('pcPlate').value !== '520x110') notes.push('측정 모델은 520mm 긴 번호판에서 검증되었습니다 — 다른 번호판은 오차가 커질 수 있습니다.');
+  if (!reasons.length && P.maxWidthMm != null && (P.maxWidthMm - wMm - mW < 30 || P.maxHeightMm - hMm - m < 30)) notes.push('상한까지 30mm 미만 남았습니다 — 진입 시 유도원이 확인하세요.');
+  const ok = !reasons.length;
+  pc.result = { ok, wMm, hMm, reasons, V, eW, eH };
+  $('pcVerdict').className = 'pc-verdict ' + (ok ? 'ok' : 'no');
+  // 촬영 거리: 번호판의 실제 크기(규격)와 사진 속 크기로 — 카메라에서 번호판 면까지
+  { const el = $('pcDist');
+    if (M3.ok) {
+      const z = M3.zp / 1000, ok = M3.zp >= 3000 && M3.zp <= 7300, { w } = pcPlateMm();
+      el.hidden = false; el.className = 'pc-loc' + (ok && pc.pose.fSrc === '사진 Exif' ? ' hit' : ' warn');
+      el.innerHTML = `<span><b style="font-size:16px">촬영 거리 약 ${z.toFixed(1)}m</b> — 번호판(${w}mm)의 사진 속 크기로 계산한 카메라~번호판 거리 · 초점거리 ${pc.pose.f35}mm(${escapeHtml(pc.pose.fSrc)})${ok ? '' : ` · <b>권장 3~7.3m 밖</b>(${z < 3 ? '너무 가까움 — 폭이 크게 나옴' : '너무 멂 — 번호판이 작아 오차가 커짐'})`}${pc.pose.fSrc === '사진 Exif' ? '' : ' · 초점거리를 가정해 거리도 틀릴 수 있음'}</span>`;
+    } else el.hidden = true; }
+  // 허용 중량: 사진으로 잴 수 없다 — 등록 제원이 있으면 비교, 없으면 운전자에게 확인하라고
+  const wOver = V && V.weightKg && P.maxWeightKg && V.weightKg > P.maxWeightKg;
+  const weightLi = `<li style="font-weight:800">허용 중량 ${P.maxWeightKg ? `${fmt(P.maxWeightKg)}kg` : '정보 없음'}${V && V.weightKg ? ` — 차량 ${fmt(V.weightKg)}kg${wOver ? ' (초과)' : ' (안에 들어감)'}` : P.maxWeightKg ? ' — 차량 중량은 사진으로 알 수 없어 확인이 필요합니다' : ''}</li>`;
+  $('pcVerdict').innerHTML = `<div class="big">${ok ? '입차 허용' : '입차 불가'}</div>` +
+    `<ul>${ok ? `<li>${escapeHtml(P.name)} 규격 안에 들어갑니다 — 차폭 ${fmt(wMm)} + 여유폭 ${mW / 10}cm ≤ 허용 폭 ${fmt(P.maxWidthMm)}, 차고 ${fmt(hMm)} + 높이 여유 ${m / 10}cm ≤ 허용 높이 ${fmt(P.maxHeightMm)}mm</li>` : reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}${weightLi}</ul>`;
+  const cls = (val, max, mm = m) => (val == null || !max ? '' : val + mm > max ? 'bad' : max - val - mm < 30 ? 'warn' : 'good');
+  const ec = (e) => (e == null ? '' : Math.abs(e) > 5 ? 'bad' : Math.abs(e) > 2 ? 'warn' : 'good');
+  const pct = (e) => (e == null ? '—' : (e > 0 ? '+' : '') + e.toFixed(1) + '%');
+  $('pcTable').innerHTML = `<tr><th>항목</th><th>실측</th><th>등록 제원${V && V.model ? ` (${escapeHtml(V.model)})` : ''}</th><th>오차</th><th>오차율</th><th>허용 상한</th></tr>
+    <tr><td>차폭(전폭)</td><td class="${cls(wMm, P.maxWidthMm, mW)}">${fmt(wMm)}</td><td>${V ? fmt(V.widthMm) : '—'}</td><td>${V ? fmt(wMm - V.widthMm) : '—'}</td><td class="${ec(eW)}">${pct(eW)}</td><td>${fmt(P.maxWidthMm)}<br><span style="font-size:11.5px;color:var(--text-weak)">여유폭 ${mW / 10}cm → 차폭 ${fmt(P.maxWidthMm - mW)} 이하</span></td></tr>
+    <tr><td>차고(전고)</td><td class="${cls(hMm, P.maxHeightMm)}">${fmt(hMm)}</td><td>${V ? fmt(V.heightMm) : '—'}</td><td>${V ? fmt(hMm - V.heightMm) : '—'}</td><td class="${ec(eH)}">${pct(eH)}</td><td>${fmt(P.maxHeightMm)}<br><span style="font-size:11.5px;color:var(--text-weak)">높이 여유 ${m / 10}cm → 차고 ${fmt(P.maxHeightMm - m)} 이하</span></td></tr>
+    <tr><td>전장</td><td>—</td><td>${V && V.lengthMm ? fmt(V.lengthMm) : '—'}</td><td></td><td></td><td>${P.maxLengthMm ? fmt(P.maxLengthMm) : '—'}</td></tr>
+    <tr><td>중량(kg)</td><td>—</td><td>${V && V.weightKg ? fmt(V.weightKg) : '—'}</td><td></td><td></td><td>${P.maxWeightKg ? fmt(P.maxWeightKg) : '—'}</td></tr>`;
+  $('pcNote').textContent = ['단위 mm. 오차율 = (실측 − 등록 제원) ÷ 등록 제원.', ...notes].join(' ');
+  const A = pc.auto, an = $('pcAutoNote');
+  an.hidden = !A; if (A) {
+    const low = A.how === 'model-box' || A.score < 0.3;
+    const method = A.how.startsWith('model') ? (A.how === 'model-box' ? '인식 모델의 번호판 상자(기울기 보정 없음)' : '인식 모델 + 번호판 테두리 맞춤') : '규칙 방식 + 번호판 테두리 맞춤';
+    an.className = 'pc-auto' + (low ? ' low' : '');
+    an.textContent = (A.edited ? '자동 측정 후 사람이 고친 값입니다.' : `번호판 크기를 자동으로 인식해 실측했습니다 — ${method}, 신뢰도 ${low ? '낮음 — 꼭 확인하세요' : '보통 이상'}.`) +
+      (A.modelErr ? ` (인식 모델을 못 써 규칙 방식으로 찾았습니다: ${A.modelErr})` : '') +
+      (pc.linesFrom === 'seg' ? ` 차체 선은 YOLO11s-seg 차량 마스크(${({ 2: '승용차', 5: '버스', 7: '트럭' })[pc.seg.cls] || '차량'} ${(pc.seg.score * 100).toFixed(0)}%)에서 잡았습니다.` : ' 차체 선은 규칙 방식(경계 세기)으로 잡았습니다' + (pc.segErr ? `(차량 추출 실패: ${pc.segErr})` : '') + '.') +
+      (A.plateGuess ? ` 번호판 종류를 '${A.plateGuess}'로 짐작했습니다.` : '') +
+      ' 틀리면 위 사진의 번호판 점, 보정 사진의 차체 선을 끌어 고치세요.';
+  }
+  $('pcResult').hidden = false; pcStep(4);
+}
+
+async function pcUpload(name, blob) {
+  const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+  const res = await post('/api/upload', { name, data }); const j = await res.json(); if (!res.ok) throw new Error(j.error || 'upload failed');
+  pcUpload.last = j.path; return j.path.split('/').pop();
+}
+// 원본 사진은 한 번만 올린다(제원 검색과 저장이 같은 파일을 쓴다)
+async function pcPhotoUploaded() {
+  if (pc.photoUp && pc.photoUp.img === pc.img) return pc.photoUp;
+  const blob = await new Promise((ok) => pc.img.toBlob(ok, 'image/jpeg', 0.85));
+  const name = await pcUpload('car-front.jpg', blob);
+  return (pc.photoUp = { img: pc.img, name, path: pcUpload.last });
+}
+
+/* ---- 제원 찾기: 차량번호만으로 제원을 주는 공개 API는 없다(국토부 자동차종합정보는 소유자명+동의 필요).
+   그래서 ANA(에이전트)에게 맡긴다 — 사진으로 차종(과 번호판)을 알아보고 인터넷에서 공식 제원을 찾아
+   승인받을 변경으로 차량 제원에 넣는다. 승인되면 검색 번호(searchId)로 이 화면이 그 제원을 바로 쓴다 ---- */
+$('pcSpecFind').onclick = async () => {
+  const b = $('pcSpecFind'), plate = $('pcPlateNo').value.trim(), model = $('pcModel').value.trim();
+  if (!pc.img && !plate && !model) return showErr('사진을 올리거나 차량번호·차종을 넣어 주세요');
+  b.disabled = true; b.textContent = '맡기는 중…';
+  try {
+    const ph = pc.img ? await pcPhotoUploaded() : null, id = 'sr' + Date.now().toString(36);
+    const cur = pcVehicle(), api = (x) => `http://${agentHost}${x}`;
+    const prompt = `[제원 검색] 이 차량의 제원을 인터넷에서 찾아 차량 제원에 넣어 주세요 (검색 번호 ${id}).
+- 사진: ${ph ? ph.path : '(없음)'}
+- 차량번호: ${plate ? `${plate}${pc.plateAuto ? ' (사진에서 자동으로 읽은 값 — 틀릴 수 있으니 사진의 번호판과 다르면 사진 쪽으로 고쳐 주세요)' : ''}` : (ph ? '(입력 안 됨 — 사진의 번호판을 읽어 주세요)' : '(모름)')}
+- 차종: ${model || (ph ? '(모름 — 사진에서 제조사·모델·세대(연식)를 알아봐 주세요)' : '(모름)')}
+할 일:
+0) 사진의 번호판을 직접 읽어 차량번호를 정합니다. 그 번호가 이미 차량 제원에 있으면(GET ${api('/api/parkcheck')}의 vehicles) 인터넷 검색은 하지 말고 POST ${api('/api/parkcheck/plate-read')} {"searchId":"${id}","plateNo":"<차량번호>"}로 화면에 번호만 알려 주고 끝냅니다 — 화면이 번호를 넣고 등록 제원을 보입니다. 없으면 아래를 합니다.
+1) 차종을 정합니다(사진·입력 — 제조사·모델·세대(연식), 애매하면 인터넷 이미지·기사로 확인하고 가장 가능성 높은 것과 그 근거를 적습니다). 정하는 대로 바로 POST ${api('/api/parkcheck/plate-read')} {"searchId":"${id}","plateNo":"<차량번호>","model":"<제조사 모델 세대>"}로 화면에 번호와 차종을 알려 줍니다 — 화면의 차량번호·차종 칸에 들어갑니다.
+2) 그 차종의 공식 제원을 인터넷에서 찾습니다 — 전폭(사이드미러 제외)·전고(루프랙 포함 여부 표시)·전장(mm), 공차중량(kg). 제조사 공식 사이트·카탈로그를 먼저, 출처 URL을 남깁니다. 트림마다 다르면 가장 큰 값(판정에 안전한 쪽)을 쓰고 note에 범위를 적습니다.
+3) 승인받을 변경으로 제안합니다: POST ${api('/api/agent')} {"text":"<차종> 제원 — 출처","why":"…","effect":"측정 화면이 이 제원과 실측을 비교해 오차율을 보입니다","diff":{${cur ? `"update":[{"id":"${cur.id}"` : `"add":[{"list":"vehicles"`},"plateNo":"<차량번호>","model":"<제조사 모델 세대>","widthMm":0,"heightMm":0,"lengthMm":0,"weightKg":0,"source":"외부 검색","sourceUrl":"<출처 URL>","note":"<트림 범위·근거>","searchId":"${id}"}]}}
+확실하지 않으면 그렇게 말하고, 찾지 못했으면 채팅으로 이유를 알려 주세요.`;
+    pc.search = { id, at: Date.now() };
+    const ok = await sendInstruction(prompt, { open: false, err: '제원 검색을 맡기지 못했습니다' });
+    if (ok) { $('pcSpec').classList.remove('hit'); $('pcSpec').textContent = 'ANA가 차종을 알아보고 인터넷에서 제원을 찾는 중입니다 — 찾으면 채팅에 승인 카드가 뜨고, 승인하면 여기 바로 들어옵니다.'; }
+  } catch (e) { showErr('제원 검색을 맡기지 못했습니다: ' + e.message); }
+  b.disabled = false; b.textContent = '제원 찾기 (인터넷 검색)';
+};
+$('pcSave').onclick = async () => {
+  const b = $('pcSave'), r = pc.result, P = pcPark(); if (!r || !P) return;
+  b.disabled = true; b.textContent = '저장 중…';
+  try {
+    const shot = (c, q) => new Promise((ok) => c.toBlob(ok, 'image/jpeg', q));
+    const photo = (await pcPhotoUploaded()).name;
+    const rc = document.createElement('canvas'); rc.width = pc.rect.width; rc.height = pc.rect.height;
+    rc.getContext('2d').drawImage($('pcRect'), 0, 0);
+    const rectified = await pcUpload('car-rectified.jpg', await shot(rc, 0.85));
+    const res = await post('/api/parkcheck/check', { parking: P.id, plateType: $('pcPlate').value, plateNo: $('pcPlateNo').value, widthMm: r.wMm, heightMm: r.hMm,
+      verdict: r.ok ? 'ok' : 'no', reasons: r.reasons, photo, rectified, corners: pc.pts.flat(), vehicle: r.V ? r.V.id : '',
+      modelInfo: (() => { const M3 = pcMeasure3D(pc.lines, pc.pose, pcCamH()); return M3.ok ? `번호판 깊이 방식 · 번호판까지 ${(M3.zp / 1000).toFixed(2)}m · 촬영 높이 ${(M3.camH / 1000).toFixed(2)}m · 초점 ${pc.pose.f35}mm(${pc.pose.fSrc}) · 평면 ${Math.round(M3.wPlane)}×${Math.round(M3.hPlane)}` : '평면 실측(자세 못 풂)'; })(),
+      lat: pc.loc ? pc.loc.lat : null, lng: pc.loc ? pc.loc.lng : null, locSource: pc.loc ? pc.loc.source : 'manual',
+      distanceM: pc.match && pc.match.id === P.id ? pc.match.d : null });
+    const j = await res.json(); if (!res.ok) throw new Error(j.error || 'save failed');
+    b.textContent = '저장됨 ✓'; await pcLoad(); setTimeout(() => { b.textContent = '판정 저장'; b.disabled = false; }, 1500); return;
+  } catch (e) { showErr('저장하지 못했습니다: ' + e.message); }
+  b.disabled = false; b.textContent = '판정 저장';
+};
+
+/* ---- 판정 기록 ---- */
+function pcRenderHistory() {
+  const park = (c) => (pc.parkings.find((p) => p.id === c.parking) || {}).name || c.parkingName || '삭제된 주차장';
+  const pct = (e) => (e == null ? '' : `${e > 0 ? '+' : ''}${e}%`);
+  $('pcHistory').innerHTML = pc.checks.length ? pc.checks.map((c) => `<div class="card pc-hist">
+      ${c.rectified ? `<a href="/uploads/${encodeURIComponent(c.rectified)}" target="_blank" rel="noopener"><img src="/uploads/${encodeURIComponent(c.rectified)}" alt="보정된 정면 사진" loading="lazy"></a>` : ''}
+      <div class="m"><div class="t"><span class="pc-chip ${c.verdict === 'ok' ? 'ok' : 'no'}">${c.verdict === 'ok' ? '허용' : '불가'}</span>${escapeHtml(c.plateNo || '번호 미기재')}${c.model ? ` <span style="font-weight:500;color:var(--text-sub)">${escapeHtml(c.model)}</span>` : ''}
+        <button class="pc-x" data-pcdel="${escapeHtml(c.id)}">삭제</button></div>
+        <div>차폭 <b>${fmt(c.widthMm)}</b>${c.specWidthMm ? ` / 제원 ${fmt(c.specWidthMm)} (${pct(c.errWidthPct)})` : ''} · 차고 <b>${fmt(c.heightMm)}</b>${c.specHeightMm ? ` / 제원 ${fmt(c.specHeightMm)} (${pct(c.errHeightPct)})` : ''} mm</div>
+        <div><b style="color:var(--text)">${escapeHtml(park(c))}</b>${c.parkingAddress ? ` <span>${escapeHtml(c.parkingAddress)}</span>` : ''} · ${escapeHtml(c.limits || '')} · ${escapeHtml(String(c.at || '').slice(0, 16).replace('T', ' '))}${c.locSource ? ` · ${c.locSource === 'photo' ? '사진 GPS' : c.locSource === 'device' ? '기기 위치' : '직접 선택'}${c.distanceM != null ? ` ${fmt(c.distanceM)}m` : ''}` : ''}</div>
+        ${c.modelInfo ? `<div style="font-size:12px;color:var(--text-weak)">${escapeHtml(c.modelInfo)}</div>` : ''}
+        ${c.reasons && c.reasons.length ? `<div style="color:var(--danger);margin-top:4px">${c.reasons.map(escapeHtml).join('<br>')}</div>` : ''}
+        ${c.photo ? `<div style="margin-top:4px"><a href="/uploads/${encodeURIComponent(c.photo)}" target="_blank" rel="noopener">원본 사진</a></div>` : ''}
+      </div></div>`).join('') : '<div class="card pc-empty">아직 저장한 판정이 없습니다.</div>';
+}
+
+/* ---- 차량 제원 ---- */
+function pcRenderVehicles() {
+  $('pvTable').innerHTML = `<tr><th>차량번호</th><th>차종</th><th>전폭</th><th>전고</th><th>전장</th><th>중량kg</th><th>출처</th><th></th></tr>` +
+    (pc.vehicles.length ? pc.vehicles.map((v) => `<tr><td>${escapeHtml(v.plateNo)}</td><td style="text-align:left">${escapeHtml(v.model || '')}</td><td>${fmt(v.widthMm)}</td><td>${fmt(v.heightMm)}</td><td>${v.lengthMm ? fmt(v.lengthMm) : '—'}</td><td>${v.weightKg ? fmt(v.weightKg) : '—'}</td><td style="text-align:left">${v.sourceUrl && /^https?:\/\//.test(v.sourceUrl) ? `<a href="${escapeHtml(v.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(v.source || '출처')}</a>` : escapeHtml(v.source || '')}</td><td><button class="pc-x" data-pcdel="${escapeHtml(v.id)}">삭제</button></td></tr>`).join('')
+      : '<tr><td colspan="8" class="pc-empty">등록된 차량 제원이 없습니다.</td></tr>');
+}
+$('pvAdd').onclick = async () => {
+  const res = await post('/api/parkcheck/vehicle', { plateNo: $('pvPlate').value, model: $('pvModel').value, widthMm: $('pvW').value, heightMm: $('pvH').value, lengthMm: $('pvL').value, weightKg: $('pvKg').value });
+  const j = await res.json(); if (!res.ok) return showErr(j.error || '등록하지 못했습니다');
+  ['pvPlate', 'pvModel', 'pvW', 'pvH', 'pvL', 'pvKg'].forEach((k) => { $(k).value = ''; }); pcLoad();
+};
+$('pvBackup').onclick = async () => {
+  const r = await post('/api/parkcheck/vehicles/backup', {}); const j = await r.json();
+  $('pvBackupMsg').textContent = r.ok ? `${j.count}대 보관함 (${j.file})` : '보관하지 못했습니다';
+};
+$('pvImport').onclick = async () => {
+  const res = await post('/api/parkcheck/vehicles', { csv: $('pvCsv').value }); const j = await res.json();
+  if (!res.ok) return showErr(j.error || '가져오지 못했습니다');
+  if (j.badLines && j.badLines.length) showErr(`${j.added}대 가져옴 — 읽지 못한 줄: ${j.badLines.join(', ')}`); else $('pvCsv').value = '';
+  pcLoad();
+};
+
+/* ---- 주차장 규격 ---- */
+/* ---- 주차장 허용 규격: 주소로 검색 → 목록에서 고르기 → 확인 = 그 주차장으로 측정 ---- */
+const ppState = { q: '', picked: '', res: null };
+const ppNorm = (v) => String(v || '').replace(/\s+/g, '').toLowerCase();
+function pcRenderParkings() {   // 검색 결과(ppState.res)를 그린다 — 검색은 서버에서
+  const list = $('ppList'), R = ppState.res;
+  $('ppMore').hidden = !(R && !R.error && R.items.length < R.total);
+  if (!R) { $('ppCount').textContent = ppState.q.trim() ? '검색 중…' : '주차장 현황을 불러오는 중…'; list.innerHTML = ''; return; }
+  if (R.error) { $('ppCount').textContent = `검색하지 못했습니다 — ${R.error}`; list.innerHTML = ''; return; }
+  $('ppCount').textContent = !ppState.q.trim() ? `전체 ${fmt(R.total)}곳 (주소 순) — ${fmt(R.items.length)}곳 보는 중. 주소를 넣고 검색하면 좁혀집니다.` : R.total ? `${fmt(R.total)}곳 찾음 — ${fmt(R.items.length)}곳 보는 중` : '맞는 주차장이 없습니다 — 주소를 줄이거나 다르게 넣어 보세요(예: 도로명과 건물번호만, 또는 동과 지번만).';
+  list.innerHTML = R.items.map((p) => {
+    const lim = p.maxWidthMm != null && p.maxHeightMm != null ? `허용 폭 ${fmt(p.maxWidthMm)} · 높이 ${fmt(p.maxHeightMm)}${p.maxLengthMm ? ` · 길이 ${fmt(p.maxLengthMm)}` : ''}${p.maxWeightKg ? ` · 중량 ${fmt(p.maxWeightKg)}kg` : ''}` : '<span class="nolim">허용 규격 정보 없음</span>';
+    return `<button type="button" data-pppick="${escapeHtml(p.id)}" class="${p.id === ppState.picked ? 'on' : ''}">
+      <span class="l1">${escapeHtml(p.address || p.name)}</span>
+      <span class="l2">${[p.address2 && p.address2 !== p.address ? `지번 ${p.address2}` : '', p.kind, p.slots ? `${fmt(p.slots)}대` : ''].filter(Boolean).map(escapeHtml).join(' · ')}</span>
+      <span class="l2">${lim}</span></button>`;
+  }).join('');
+  ppShowPicked();
+}
+function ppShowPicked() {
+  const P = pcParkById(ppState.picked);
+  $('ppConfirm').hidden = !P;
+  if (P) $('ppPicked').innerHTML = `<b>${escapeHtml(P.address || P.name)}</b><br>${escapeHtml(P.kind || '')}${P.kind ? ' · ' : ''}${P.maxWidthMm != null && P.maxHeightMm != null ? `허용 폭 ${fmt(P.maxWidthMm)} · 높이 ${fmt(P.maxHeightMm)}mm` : '허용 규격 정보 없음'}`;
+}
+// 검색어가 없으면 전체를 주소 순으로(늘 현황을 보인다), 있으면 검색. 50곳씩, 더 보기로 이어서
+async function ppFetch(more) {
+  const q = ppState.q, off = more && ppState.res && !ppState.res.error ? ppState.res.items.length : 0;
+  if (!more) { ppState.res = null; pcRenderParkings(); }
+  try {
+    const r = await getJSON(`/api/parkcheck/search?q=${encodeURIComponent(q)}&limit=50&offset=${off}`, 20000);
+    for (const x of r.items || []) pc.extra.set(x.id, x);
+    if (q !== ppState.q) return;
+    ppState.res = more ? { ...r, items: [...ppState.res.items, ...r.items] } : r;
+  } catch { if (q === ppState.q) ppState.res = { error: '서버에 연결하지 못했습니다', items: [] }; }
+  pcRenderParkings();
+}
+$('ppForm').addEventListener('submit', (e) => { e.preventDefault(); ppState.q = $('ppQ').value.trim(); ppState.picked = ''; ppFetch(false); });
+$('ppMore').onclick = () => ppFetch(true);
+/* ---- 지금 주차장 현황(늘 보인다): 출처 파일·가져온 때·전체·규격 없음·지역별, 보관본 ---- */
+async function psRefresh() {
+  let d; try { d = await getJSON('/api/parkcheck/summary', 20000); } catch { $('psBody').textContent = '현황을 불러오지 못했습니다.'; return; }
+  const day = (iso) => String(iso || '').slice(0, 10);
+  $('psBody').innerHTML = `<div style="font-size:15px;font-weight:800;color:var(--text)">주차장 ${fmt(d.total)}곳${d.noLimit ? ` <span style="font-size:12.5px;font-weight:700;color:var(--danger)">허용 규격 없음 ${fmt(d.noLimit)}곳</span>` : ''}</div>` +
+    d.files.map((f) => `<div>${escapeHtml(f.source)} — ${fmt(f.count)}곳${f.at ? ` · ${day(f.at)} 가져옴` : ''}</div>`).join('') +
+    `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${d.regions.slice(0, 20).map(([r, n]) => `<span class="pc-chip" style="background:var(--surface-2);color:var(--text-sub);font-weight:700">${escapeHtml(r)} ${fmt(n)}</span>`).join('')}</div>`;
+  $('psBackups').textContent = d.backups.length ? `보관본 ${d.backups.length}개 · 최근 ${d.backups[0].replace(/^parkings-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2}).*$/, '$1-$2-$3 $4:$5')}` : '보관본 없음';
+}
+$('psBackup').onclick = async () => {
+  const b = $('psBackup'); b.disabled = true;
+  try { const r = await post('/api/parkcheck/backup', {}); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed'); } catch (e) { showErr('보관하지 못했습니다: ' + e.message); }
+  b.disabled = false; psRefresh();
+};
+psRefresh(); ppFetch(false);
+$('ppList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pppick]'); if (!b) return;
+  ppState.picked = b.dataset.pppick;
+  $('ppList').querySelectorAll('[data-pppick]').forEach((x) => x.classList.toggle('on', x === b));
+  ppShowPicked();
+});
+$('ppOk').onclick = () => {   // 이 주차장으로 측정: 측정 화면의 주차장을 바꾸고(직접 선택) 측정 탭으로
+  const P = pcParkById(ppState.picked); if (!P) return;
+  const sel = $('pcParking');
+  if (![...sel.options].some((o) => o.value === P.id)) sel.insertAdjacentHTML('afterbegin', `<option value="${escapeHtml(P.id)}">${escapeHtml(P.name)}</option>`);
+  sel.value = P.id; try { localStorage.setItem('pc-parking', P.id); } catch {}
+  if (pc.match) pc.match.manual = P.id !== pc.match.id;
+  $('pcNear').hidden = true;
+  pcLocShow(); pcEvaluate();
+  openSub('work', 'measure');
+  setTimeout(() => $('pcParkName').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+};
+/* ---- 주차장 현황 파일 올리기: 올림 → 미리보기(열 짐작, 고칠 수 있음) → 가져오기 ---- */
+const pi = { file: '', name: '', map: null };
+$('piPick').onclick = () => $('piFile').click();
+$('piFile').onchange = async () => {
+  const f = $('piFile').files[0]; if (!f) return; $('piFile').value = '';
+  $('piName').textContent = `${f.name} 올리는 중…`;
+  try { pi.file = await pcUpload(f.name, f); pi.name = f.name; pi.map = null; await piPreview(); }
+  catch (e) { $('piName').textContent = ''; showErr('파일을 올리지 못했습니다: ' + e.message); }
+};
+async function piPreview() {
+  const res = await post('/api/parkcheck/import', { file: pi.file, dryRun: true, map: pi.map || undefined }); const j = await res.json();
+  if (!res.ok) { $('piName').textContent = ''; return showErr(j.error || '파일을 읽지 못했습니다'); }
+  pi.map = j.map; $('piName').textContent = `${pi.name} — ${fmt(j.total)}곳`;
+  const opt = (k) => `<option value="-1">(없음)</option>` + j.headers.map((h, i) => `<option value="${i}" ${j.map[k] === i ? 'selected' : ''}>${escapeHtml(h || `열 ${i + 1}`)}</option>`).join('');
+  $('piMap').innerHTML = Object.entries(j.fields).filter(([k]) => k !== 'lat' && k !== 'lng').map(([k, l]) => `<label class="pc-f" style="flex:1 1 130px">${escapeHtml(l)}<select data-pimap="${k}">${opt(k)}</select></label>`).join('');
+  const warn = [];
+  if (j.noLimit) warn.push(`허용 규격(차폭·차고)이 없는 곳 ${fmt(j.noLimit)} — 그 주차장으로는 '규격 정보 없음'으로 판정을 막습니다`);
+  $('piStat').textContent = warn.length ? warn.join(' · ') : '모든 곳에 허용 규격이 있습니다.';
+  $('piSample').innerHTML = `<tr><th>주차장명</th><th>주소</th><th>차폭</th><th>차고</th><th>전장</th><th>중량kg</th><th>형식</th></tr>` +
+    j.sample.map((x) => `<tr><td>${escapeHtml(x.name)}</td><td style="text-align:left">${escapeHtml(x.address || '')}</td><td>${fmt(x.maxWidthMm)}</td><td>${fmt(x.maxHeightMm)}</td><td>${fmt(x.maxLengthMm)}</td><td>${fmt(x.maxWeightKg)}</td><td style="text-align:left">${escapeHtml(x.kind || '')}</td></tr>`).join('');
+  $('piPreview').hidden = false;
+}
+$('piMap').addEventListener('change', (e) => { const el = e.target.closest('[data-pimap]'); if (!el) return; pi.map = { ...pi.map, [el.dataset.pimap]: +el.value }; piPreview(); });
+async function piImport(mode, btn) {
+  const orig = btn.textContent; btn.disabled = true; btn.textContent = '가져오는 중…';
+  try {
+    const res = await post('/api/parkcheck/import', { file: pi.file, map: pi.map, mode, sourceName: pi.name }); const j = await res.json();
+    if (!res.ok) throw new Error(j.error || '가져오지 못했습니다');
+    $('piStat').textContent = `${fmt(j.added)}곳을 가져왔습니다${j.bad ? ` (${fmt(j.bad)}줄은 읽지 못함)` : ''}.`;
+    await pcLoad();
+  } catch (e) { showErr(e.message); }
+  btn.disabled = false; btn.textContent = orig;
+}
+$('piMerge').onclick = () => piImport('merge', $('piMerge'));
+$('piReplace').onclick = () => { const b = $('piReplace'); if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '정말 바꿀까요? (직접 넣은 곳은 남김)'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '파일 데이터를 모두 바꾸기'; }, 4000); return; } b.dataset.armed = ''; piImport('replace', b); };
+$('pcRoot').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pcdel]'); if (!b) return;
+  if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '정말 삭제?'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '삭제'; }, 3000); return; }
+  const res = await post('/api/parkcheck/remove', { id: b.dataset.pcdel }); if (!res.ok) showErr('삭제하지 못했습니다'); pcLoad();
+});
+window.addEventListener('resize', () => { if (pc.img && !$('pcStep2').hidden) pcDrawPhoto(); if (pc.rect) pcDrawRect(); });
+renderSubtabs('work');
+pcLoad();
 
 /* ---- PRD: 이 ANA가 무엇을 하는 앱인지 ----
    에이전트가 코드·데이터·진화 기록을 읽고 쓰며(Ask the agent), 사람이 고친다(Edit). 저장할 때마다 새 판이 되고 옛 판은 History에 남는다. */
@@ -3639,6 +4983,7 @@ function connect() {
       case 'status': if ('dialog' in d && health) health.dialog = d.dialog; sessionAlive = d.session; busy = d.busy; $('typTx').textContent = d.spin || 'Working…'; if (d.resync !== undefined) screenResync = !!d.resync; renderStatus(); updateEmpty(); reconcile(); break;
       case 'draft': renderDraft(d.draft); break;
       case 'proposal': proposals.set(d.proposal.id, d.proposal); refreshPropCards(); renderApprovals(); break;
+      case 'parkcheck-plate': pcOnPlateRead(d); break;   // ANA가 사진에서 읽은 차량번호
       case 'data': if (d.version !== dataVersion) refreshData(); if ($('knowledgeView').classList.contains('on')) refreshKnowledge(); break;   // 업무 항목도 Knowledge 그래프에 보인다
       // 다이얼로그 열림/닫힘은 스트림으로 즉시 반영(health 폴은 백그라운드 탭에서 멈춘다)
       case 'dialog': if (health) health.dialog = !!d.dialog; if (!dialogBusy) { dialogInfo = d.dialog; renderStatus(); } break;

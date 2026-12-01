@@ -125,11 +125,11 @@ test('A new ANA starts with no PRD, no work and no knowledge — the first conve
   assert.equal((await (await fetch(api + '/api/prd')).json()).current, null, 'no PRD');
   const st = await (await fetch(api + '/api/state')).json();
   const lists = Object.entries(st).filter(([k, v]) => Array.isArray(v) && !['links', 'proposals'].includes(k));
-  assert.deepEqual(lists, [], 'the base declares no kind of work — work-graph.json has no item arrays');
+  assert.deepEqual(lists.filter(([, v]) => v.length), [], 'no work items yet — the kinds work-ontology.js declares start as empty arrays');
   assert.deepEqual(st.links, [], 'no links');
   const k = await (await fetch(api + '/api/knowledge')).json();
   assert.equal(k.classes.length + k.entities.length, 0, 'knowledge empty');
-  assert.deepEqual([k.graph.kinds.length, k.graph.nodes.length, k.graph.edges.length], [0, 0, 0], 'the one graph starts empty — no Note/Task/Event kinds in the base');
+  assert.deepEqual([k.graph.nodes.length, k.graph.edges.length], [0, 0], 'the one graph starts empty — no items, no links');
   assert.ok(require('node:fs').readFileSync(path.join(__dirname, 'prd-template.md'), 'utf8').includes('## Sketches'), 'the template the agent writes from');
 });
 
@@ -183,4 +183,181 @@ test('agent pictures: only images, only from the agent folder or its scratchpad'
   assert.equal(await get('target=x&path=relative.png'), 400, 'absolute path only');
   assert.equal(await get(`target=x&path=${encodeURIComponent('/etc/passwd')}`), 403, 'images only');
   assert.equal(await get(`target=no-such-pane&path=${encodeURIComponent('/tmp/a.png')}`), 404, 'unknown agent');
+});
+
+test('Parking check: upload a parking status file with addresses only, then Kakao turns addresses into coordinates', async (t) => {
+  const http = require('node:http'), KEY = 'abcdEFGH1234abcdEFGH1234abcdEFGH';
+  const kakao = http.createServer((req, res) => {   // 카카오 로컬 API 흉내
+    const u = new URL(req.url, 'http://x'), q = u.searchParams.get('query') || '';
+    if (req.headers.authorization !== `KakaoAK ${KEY}`) { res.writeHead(401); return res.end('{}'); }
+    const hit = (y, x, name) => ({ documents: [{ y: String(y), x: String(x), address_name: name, place_name: name }] });
+    let body = { documents: [] };
+    if (u.pathname.endsWith('/address.json') && q.includes('세종대로 110') && !q.includes('(')) body = hit(37.5663, 126.9779, '서울 중구 세종대로 110');
+    if (u.pathname.endsWith('/address.json') && q === '부산 해운대구 1') body = hit(35.16, 129.16, '부산 해운대구 1');
+    if (u.pathname.endsWith('/keyword.json') && q.includes('키워드주차장')) body = hit(36.1, 127.1, '키워드주차장');
+    res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(body));
+  });
+  await new Promise((r) => kakao.listen(0, '127.0.0.1', r));
+  const { api, stop } = await startServer({ KAKAO_LOCAL_BASE: `http://127.0.0.1:${kakao.address().port}`, KAKAO_REST_API_KEY: '' });
+  t.after(async () => { await stop(); kakao.close(); });
+  const post = (p, b) => fetch(api + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+  const csv = '주차장명,소재지도로명주소,허용차량너비(m),허용차량높이(m)\n시청 기계식,서울특별시 중구 세종대로 110 (태평로1가),1.85,1.55\n해운대 타워,부산 해운대구 1,1.9,2.05\n없는 곳,어딘가 없는주소 999,1.85,1.55\n키워드주차장,무명로 1,,\n';
+  const up = await (await post('/api/upload', { name: 'lots.csv', data: Buffer.from(csv).toString('base64') })).json();
+  const file = up.path.split('/').pop();
+  const dry = await (await post('/api/parkcheck/import', { file, dryRun: true })).json();
+  assert.deepEqual([dry.total, dry.noCoord, dry.noLimit, dry.sample[0].maxWidthMm], [4, 4, 1, 1850], 'columns guessed, metres → mm');
+  assert.equal((await post('/api/parkcheck/import', { file, map: dry.map })).status, 200);
+  assert.equal((await post('/api/parkcheck/geo/start', {})).status, 400, 'no key yet');
+  assert.equal((await post('/api/parkcheck/geo/key', { key: 'abcdEFGH1234abcdEFGH1234abcdWRONG' })).status, 400, 'a wrong key is refused by a test call');
+  assert.equal((await post('/api/parkcheck/geo/key', { key: KEY })).status, 200);
+  const g0 = await (await fetch(api + '/api/parkcheck/geo')).json();
+  assert.equal(JSON.stringify(g0).includes(KEY), false, 'the key never goes back to the page');
+  assert.equal(g0.pending, 4);
+  await post('/api/parkcheck/geo/start', {});
+  let g; for (let i = 0; i < 50; i++) { g = await (await fetch(api + '/api/parkcheck/geo')).json(); if (!g.job.running) break; await new Promise((r) => setTimeout(r, 100)); }
+  assert.deepEqual([g.job.ok, g.job.fail, g.pending, g.failed], [3, 1, 0, 1], 'address, address without brackets and keyword search find three; one is not found');
+  const d = await (await fetch(api + '/api/parkcheck')).json(), by = (n) => d.parkings.find((x) => x.name === n);
+  assert.deepEqual([by('시청 기계식').lat, by('시청 기계식').lng, by('키워드주차장').geoHow], [37.5663, 126.9779, '키워드']);
+  const nf = (await (await fetch(api + '/api/parkcheck/search?q=' + encodeURIComponent('없는주소 999'))).json()).items[0];   // 좌표 없는 곳은 검색으로
+  assert.ok(nf && nf.geoFail && nf.lat == null);
+  await post('/api/parkcheck/import', { file, map: dry.map });
+  const d2 = await (await fetch(api + '/api/parkcheck')).json();
+  assert.equal(d2.parkings.find((x) => x.name === '시청 기계식').lat, 37.5663, 'importing the same file again keeps the coordinates Kakao found');
+  // 지금 현황: 전체·출처 파일·지역, 가져오기 전 보관본, 검색어 없이 전체 목록(쪽마다)
+  const sum = await (await fetch(api + '/api/parkcheck/summary')).json();
+  assert.ok(sum.total >= 4 && sum.files.some((f) => f.count === 4) && sum.backups.length >= 1, 'summary with the source file and a backup taken before re-import');
+  const page = await (await fetch(api + '/api/parkcheck/search?q=&limit=2&offset=0')).json();
+  assert.deepEqual([page.total >= 4, page.items.length], [true, 2]);
+  // 주소 검색은 서버에서 — 띄어 쓴 말이 모두 들어간 곳, 화면이 처음 받는 목록에는 좌표 있는 곳만
+  const sr = await (await fetch(api + '/api/parkcheck/search?q=' + encodeURIComponent('해운대 1'))).json();
+  assert.deepEqual([sr.total, sr.items[0].name], [1, '해운대 타워']);
+  assert.equal((await (await fetch(api + '/api/parkcheck/search?q=' + encodeURIComponent('세종대로 999'))).json()).total, 0);
+  const light = await (await fetch(api + '/api/parkcheck')).json();
+  assert.ok(light.parkingTotal >= 4 && !light.parkings.some((x) => x.name === '없는 곳'), 'lots without coordinates are found by search, not sent up front');
+  // 좌표 넣은 파일: 원래 열 그대로 + 위도·경도·찾은 방법·찾은 주소
+  const ex = await fetch(api + '/api/parkcheck/export?file=' + encodeURIComponent(file));
+  assert.equal(ex.status, 200);
+  const rows = require('./parkcheck-import.js').parseXlsx(Buffer.from(await ex.arrayBuffer()));
+  assert.deepEqual(rows[0].slice(-6), ['위도', '경도', '정확도', '좌표 찾은 방법', '찾은 곳', '좌표 출처']);
+  assert.deepEqual([rows.length, rows[1][0], rows[1][4], rows[1][5]], [5, '시청 기계식', '37.5663', '126.9779'], 'every row of the file, with its coordinates');
+  assert.ok(String(rows[3][7]).startsWith('못 찾음'), 'rows Kakao could not find say so');
+});
+
+test('Parking check: a front photo taken at an angle is measured automatically — plate found, straightened, width and height within a few percent', () => {
+  // 화면 코드(dashboard.html)의 함수를 그대로 꺼내 합성 사진(원근이 걸린 차 앞면 + 흰 번호판)에 돌린다
+  const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
+  const grab = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
+  const { PC_FRAME, pcFindPlate, pcHomography, pcAutoLines } = new Function([grab('const PC_FRAME', '\n'), grab('// 번호판 찾기 — 두 단계', '\n/* ---- 사진을 올리면'),
+    grab('function pcHomography', '\nfunction pcPlateMm'), grab('function pcAutoLines', '\nfunction pcDrawRect')].join('\n') + '; return { PC_FRAME, pcFindPlate, pcHomography, pcAutoLines };')();
+  const shot = (yawDeg, pitchDeg, carW, carH) => {
+    const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, f = 1400, cx = 800, cy = 520, dist = 4200, W = 1600, H = 1200;
+    const proj = ([x, y]) => { const x1 = x * Math.cos(yaw), z1 = -x * Math.sin(yaw), y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch), z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch) + dist; return [cx + f * x1 / z2, cy + f * y2 / z2]; };
+    const big = [[-2000, -2000], [2000, -2000], [2000, 1500], [-2000, 1500]], Hi = pcHomography(big.map(proj), big), data = new Uint8ClampedArray(W * H * 4);
+    const ground = 445, roof = ground - carH, hw = carW / 2; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dd = Hi[6] * x + Hi[7] * y + 1, X = (Hi[0] * x + Hi[1] * y + Hi[2]) / dd, Y = (Hi[3] * x + Hi[4] * y + Hi[5]) / dd;
+      let v = Y > ground ? 105 : 175;
+      if (Math.abs(X) <= hw && Y >= roof && Y <= ground - 120) v = 70;
+      if (Math.abs(X) <= hw - 120 && Y >= roof + 40 && Y <= roof + 480) v = 35;
+      if (Math.abs(X) >= hw - 260 && Math.abs(X) <= hw - 20 && Y > ground - 300 && Y <= ground) v = 20;
+      if (Math.abs(X) <= 260 && Math.abs(Y) <= 55) { v = 238; const u = (X + 260) / 520, t = (Y + 55) / 110, cu = u * 9, ci = Math.floor(cu); if (u > 0.08 && u < 0.92 && t > 0.15 && t < 0.85 && cu - ci > 0.25 && cu - ci < 0.7) v = 25; }
+      const o = (y * W + x) * 4; data[o] = data[o + 1] = data[o + 2] = v + rnd() * 10 - 5; data[o + 3] = 255;
+    }
+    const tc = [[-260, -55], [260, -55], [260, 55], [-260, 55]].map(proj);
+    return { W, H, data, box: { x0: Math.min(...tc.map((p) => p[0])) - 4, x1: Math.max(...tc.map((p) => p[0])) + 4, y0: Math.min(...tc.map((p) => p[1])) - 3, y1: Math.max(...tc.map((p) => p[1])) + 3, score: 0.8 } };
+  };
+  for (const [yaw, pitch, cw, ch, viaModel] of [[0, 5, 1860, 1445], [20, 8, 1860, 1445], [-30, 10, 1900, 1700], [0, 5, 1860, 1445, 1], [20, 8, 1860, 1445, 1], [-30, 10, 1900, 1700, 1]]) {
+    const { W, H, data, box } = shot(yaw, pitch, cw, ch), det = pcFindPlate({ width: W, height: H, data }, viaModel ? box : undefined);   // viaModel: 인식 모델이 준 상자처럼 → 테두리 경계로 꼭짓점
+    assert.ok(det && det.how === (viaModel ? 'model' : 'rule'), `plate found at yaw ${yaw}° (${viaModel ? 'model box' : 'rule'})`);
+    const F = PC_FRAME, RW = Math.round((F.x1 - F.x0) * F.s), RH = Math.round((F.y1 - F.y0) * F.s), px = (a, b) => [(a - F.x0) * F.s, (b - F.y0) * F.s];
+    const Hm = pcHomography([px(-260, -55), px(260, -55), px(260, 55), px(-260, 55)], det.pts), out = { width: RW, height: RH, data: new Uint8ClampedArray(RW * RH * 4) };
+    for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) { const dd = Hm[6] * x + Hm[7] * y + 1, u = Math.round((Hm[0] * x + Hm[1] * y + Hm[2]) / dd), v = Math.round((Hm[3] * x + Hm[4] * y + Hm[5]) / dd), o = (y * RW + x) * 4, inn = u >= 0 && v >= 0 && u < W && v < H;
+      out.data[o] = out.data[o + 1] = out.data[o + 2] = inn ? data[(v * W + u) * 4] : 0; out.data[o + 3] = inn ? 255 : 0; }
+    const L = pcAutoLines(out), ew = Math.abs(L.r - L.l - cw) / cw * 100, eh = Math.abs(L.b - L.t - ch) / ch * 100;
+    assert.ok(ew < 3 && eh < 6, `yaw ${yaw}° (${viaModel ? 'model box' : 'rule'}): width error ${ew.toFixed(1)}%, height error ${eh.toFixed(1)}%`);
+  }
+});
+
+test('Parking check: specs found on the internet arrive as an approved change and keep their source and search number', async (t) => {
+  const { api, stop } = await startServer({});
+  t.after(stop);
+  const post = (p, b) => fetch(api + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+  const pr = await (await post('/api/agent', { text: '쏘나타 DN8 제원 — 제조사 카탈로그', why: '실측 비교', effect: '오차율 표시',
+    diff: { add: [{ list: 'vehicles', plateNo: '12가3456', model: '현대 쏘나타 DN8', widthMm: 1860, heightMm: 1445, lengthMm: 4900, weightKg: 1470, source: '외부 검색', sourceUrl: 'https://example.com/spec', note: '트림별 전고 1,445', searchId: 'srtest1' }] } })).json();
+  assert.ok(pr.pid, 'a proposal waits for approval');
+  let d = await (await fetch(api + '/api/parkcheck')).json();
+  assert.equal(d.vehicles.length, 0, 'nothing is saved before approval');
+  assert.equal((await post('/api/approve', { pid: pr.pid, decision: 'approve' })).status, 200);
+  d = await (await fetch(api + '/api/parkcheck')).json();
+  const v = d.vehicles[0];
+  assert.deepEqual([v.plateNo, v.widthMm, v.sourceUrl, v.searchId], ['12가3456', 1860, 'https://example.com/spec', 'srtest1']);
+  const ck = await (await post('/api/parkcheck/check', { parking: d.parkings[0].id, plateNo: '', vehicle: v.id, widthMm: 1900, heightMm: 1500, verdict: 'no', reasons: ['x'] })).json();
+  assert.deepEqual([ck.check.model, ck.check.errWidthPct, ck.check.errHeightPct], ['현대 쏘나타 DN8', 2.2, 3.8], 'a check links the found specs even without a typed plate, with error rates');
+});
+
+test('Parking check: measuring follows the car-pred report — plate depth + δ for width, tyre-bottom height with a camera-height input', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
+  const grab = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
+  const { pcHomography, pcPose, pcMeasure3D } = new Function([grab('function pcHomography', '\nconst PC_MODEL'), grab('const PC_MODEL', '\nfunction pcExifFocal35'), grab('function pcPose', '\nconst pcCamH')].join('\n') + '; return { pcHomography, pcPose, pcMeasure3D };')();
+  // 3D 차(번호판 뒤 δw 0.49m에 가장 넓은 단면, δh 1.9m에 지붕, δt 0.85m에 앞 타이어 접지)를 숙인 카메라로 투영
+  const run = (camH, guess, D = 4000, pitch = 5) => {
+    const p = pitch * Math.PI / 180, f = 1800, cx = 1200, cy = 900, hp = 500;
+    const P = (x, d, z) => { const Y = D + d, zc = z - camH, Yc = Y * Math.cos(p) - zc * Math.sin(p), Zc = Y * Math.sin(p) + zc * Math.cos(p); return [cx + f * x / Yc, cy - f * Zc / Yc]; };
+    const plate = [[-260, 0, hp + 55], [260, 0, hp + 55], [260, 0, hp - 55], [-260, 0, hp - 55]].map((a) => P(...a)), pl = [[-260, -55], [260, -55], [260, 55], [-260, 55]];
+    const Hinv = pcHomography(plate, pl), to = (q) => { const d = Hinv[6] * q[0] + Hinv[7] * q[1] + 1; return [(Hinv[0] * q[0] + Hinv[1] * q[1] + Hinv[2]) / d, (Hinv[3] * q[0] + Hinv[4] * q[1] + Hinv[5]) / d]; };
+    const L = { l: to(P(-930, 490, 700))[0], r: to(P(930, 490, 700))[0], t: to(P(0, 1900, 1445))[1], b: to(P(780, 850, 0))[1] };
+    return pcMeasure3D(L, pcPose(pcHomography(pl, plate), f, cx, cy), guess);
+  };
+  const m = run(1300, 1300);
+  assert.ok(m.wPlane < 1860 * 0.92 && m.hPlane < 1445 * 0.85, 'the flat plate-plane reading is ~10% narrow and ~20% short (the report\'s plate pixel-ratio failure)');
+  assert.ok(Math.abs(m.w - 1860) < 5 && Math.abs(m.h - 1445) < 5, `model recovers width/height (${m.w.toFixed(0)}×${m.h.toFixed(0)})`);
+  for (const g of [1100, 1500]) { const e = run(1300, g); assert.ok(Math.abs(e.h - 1445) / 1445 < 0.05 && Math.abs(e.w - 1860) < 5, `camera height off by 200mm keeps height within 5% (${e.h.toFixed(0)})`); }
+});
+
+test('Parking check: plate text read from the photo is matched to registered specs by its last four digits', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
+  const grab = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
+  const pc = { vehicles: [{ id: 'a', plateNo: '278머8238', model: '쏘렌토' }, { id: 'b', plateNo: '31서6861', model: '쏘나타' }, { id: 'c', plateNo: '132다9005', model: '팰리세이드' }] };
+  const plateKeyOf = (v) => String(v || '').replace(/[\s-]/g, '');
+  const { pcParsePlate, pcMatchVehicle } = new Function('pc', 'plateKeyOf', grab('function pcParsePlate', '\n/* ---- 사진의 번호판 글자 읽기') + grab('const pcEdit', '\nasync function pcReadPlate') + '; return { pcParsePlate, pcMatchVehicle };')(pc, plateKeyOf);
+  // 실제 사진 5장에서 tesseract가 읽은 글자(시험 기록)
+  assert.equal(pcParsePlate('1278머8238').plate, '278머8238', 'a stray digit from the plate edge is dropped');
+  assert.equal(pcMatchVehicle(pcParsePlate('12778머8238')).v.model, '쏘렌토', 'front digits misread → matched by the last four and close front');
+  assert.equal(pcMatchVehicle(pcParsePlate('27서6861')).how, 'near');
+  assert.equal(pcMatchVehicle(pcParsePlate('132다9005')).how, 'exact');
+  assert.equal(pcMatchVehicle(pcParsePlate('55가1234')), null, 'unknown car → no match (ANA looks it up)');
+  pc.vehicles.push({ id: 'd', plateNo: '57보7795', model: '레이' });
+  assert.equal(pcMatchVehicle(pcParsePlate('57보7725')).v.model, '레이', 'one digit misread in the last four still finds the registered car');
+  assert.equal(pcMatchVehicle(pcParsePlate('1358어8722')), null, 'a car that is not registered is not forced onto a registered one');
+  assert.equal(pcParsePlate('자1112').plate, '', 'partial reads do not make up a number');
+});
+
+test('Parking check: body lines from the YOLO11s-seg car mask leave out the side mirrors', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
+  const grab = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
+  const { PC_FRAME, pcSegLines } = new Function(grab('const PC_FRAME', '\n') + '\n' + grab('function pcSegLines', '\n/* ---- 사진을 올리면 바로') + '; return { PC_FRAME, pcSegLines };')();
+  const F = PC_FRAME, RW = Math.round((F.x1 - F.x0) * F.s), RH = Math.round((F.y1 - F.y0) * F.s), X = (mm) => Math.round((mm - F.x0) * F.s), Y = (mm) => Math.round((mm - F.y0) * F.s);
+  const m = new Uint8Array(RW * RH), fill = (x0, x1, y0, y1) => { for (let y = Y(y0); y < Y(y1); y++) for (let x = X(x0); x < X(x1); x++) m[y * RW + x] = 1; };
+  fill(-900, 900, -100, 450);    // 차체 아래(범퍼·펜더), 바닥 450
+  fill(-760, 760, -1250, -100);  // 유리·지붕(지붕 -1250)
+  fill(-1050, -900, -450, -330); fill(900, 1050, -450, -330);   // 사이드미러(벨트라인 위로 튀어나옴)
+  const L = pcSegLines(m, RW, RH);
+  assert.ok(Math.abs(L.l + 900) < 6 && Math.abs(L.r - 900) < 6, `width from the body, not the mirrors (${L.l.toFixed(0)}..${L.r.toFixed(0)})`);
+  assert.ok(Math.abs(L.t + 1250) < 6 && Math.abs(L.b - 450) < 6, `roof and ground from the mask (${L.t.toFixed(0)}, ${L.b.toFixed(0)})`);
+});
+
+test('Parking check: width margin is 15cm when the lot allows 2,000kg or more, 25cm below that (or when unknown)', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
+  const i = html.indexOf('const pcWidthMargin'), pcWidthMargin = new Function(html.slice(i, html.indexOf('\n', i)) + '; return pcWidthMargin;')();
+  assert.deepEqual([pcWidthMargin({ maxWeightKg: 2200 }), pcWidthMargin({ maxWeightKg: 2000 }), pcWidthMargin({ maxWeightKg: 1850 }), pcWidthMargin({})], [150, 150, 250, 250]);
+  const j = html.indexOf('const PC_HEIGHT_MARGIN'); assert.equal(new Function(html.slice(j, html.indexOf('\n', j)) + '; return PC_HEIGHT_MARGIN;')(), 100, 'height margin 10cm');
+});
+
+test('Parking check: when the outer edge also catches something outside the plate (guard text strip), the plate region is used', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
+  const i = html.indexOf('function pcPickPlateQuad'), pick = new Function(html.slice(i, html.indexOf('\n}\n', i) + 3) + '; return pcPickPlateQuad;')();
+  const q = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], P = q(600, 600, 912, 666);
+  assert.equal(pick(q(600, 600, 912, 666), P)[0][1], 600, 'same edges → outer edge kept');
+  assert.deepEqual(pick(q(600, 600, 912, 679), P), P, 'text strip below → plate region');
+  assert.deepEqual(pick(q(600, 600, 912, 666), null), q(600, 600, 912, 666));
 });

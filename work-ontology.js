@@ -28,7 +28,20 @@
 //     { id: 'REFERS_TO',  label: 'refers to',  from: ['*'],     to: ['*'],    made: 'explicit', desc: 'Manual reference between two work items' },
 //   ],
 
+// 기계식주차장 입차 판정 ANA — 주차장(허용 규격)과 판정(정면 사진 1컷 → 번호판으로 원근 보정 → 차폭·차고 측정 → 허용/불가)
 module.exports = {
-  classes: [],
-  relations: [],
+  classes: [
+    { id: 'Parking', label: '주차장', list: 'parkings', desc: '기계식주차장 한 곳과 그 허용 규격(차폭·차고 상한, 안전 여유)', title: (x) => x.name },
+    { id: 'Check',   label: '판정',   list: 'checks',   desc: '차량 정면 사진 1컷으로 잰 차폭·차고와 허용/불가 결과',
+      title: (x) => `${x.plateNo || '번호 미기재'} · ${x.verdict === 'ok' ? '허용' : '불가'}` },
+    { id: 'Vehicle', label: '차량 제원', list: 'vehicles', desc: '차량번호로 찾는 등록 제원(차종, 전폭·전고·전장·중량) — 실측과 비교해 오차율을 낸다',
+      title: (x) => `${x.plateNo} ${x.model || ''}`.trim() },
+    { id: 'Day',     label: '날짜',   desc: '달력의 하루(날짜 필드에서 계산)' },
+  ],
+  relations: [
+    { id: 'CHECKED_AT', label: '판정 장소', from: ['Check'], to: ['Parking'], made: 'derived', field: 'Check.parking', desc: '이 판정에 쓴 주차장 규격' },
+    { id: 'CHECK_OF',   label: '판정 차량', from: ['Check'], to: ['Vehicle'], made: 'derived', field: 'Check.vehicle', desc: '차량번호로 연결된 등록 제원' },
+    { id: 'CHECKED_ON', label: '판정일',   from: ['Check'], to: ['Day'],     made: 'derived', field: 'Check.checkedAt' },
+    { id: 'REFERS_TO',  label: '참고',     from: ['*'],     to: ['*'],       made: 'explicit', desc: '두 항목 사이의 수동 참조' },
+  ],
 };
