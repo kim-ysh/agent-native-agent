@@ -346,10 +346,10 @@ test('Parking check: body lines from the YOLO11s-seg car mask leave out the side
   assert.ok(Math.abs(L.t + 1250) < 6 && Math.abs(L.b - 450) < 6, `roof and ground from the mask (${L.t.toFixed(0)}, ${L.b.toFixed(0)})`);
 });
 
-test('Parking check: height margin 10cm, no width margin', () => {
+test('Parking check: width and height are compared with the allowed size as measured (no margins)', () => {
   const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
-  const j = html.indexOf('const PC_HEIGHT_MARGIN'); assert.equal(new Function(html.slice(j, html.indexOf('\n', j)) + '; return PC_HEIGHT_MARGIN;')(), 100, 'height margin 10cm');
-  assert.equal(html.includes('pcWidthMargin'), false, 'the weight-based width margin is gone');
+  assert.equal(/pcWidthMargin|PC_HEIGHT_MARGIN/.test(html), false, 'no width/height margin constants');
+  assert.ok(html.includes('if (P.maxHeightMm != null && hMm > P.maxHeightMm)') && html.includes('else if (wMm > P.maxWidthMm)'));
 });
 
 test('Parking check: when the outer edge also catches something outside the plate (guard text strip), the plate region is used', () => {
@@ -359,4 +359,15 @@ test('Parking check: when the outer edge also catches something outside the plat
   assert.equal(pick(q(600, 600, 912, 666), P)[0][1], 600, 'same edges → outer edge kept');
   assert.deepEqual(pick(q(600, 600, 912, 679), P), P, 'text strip below → plate region');
   assert.deepEqual(pick(q(600, 600, 912, 666), null), q(600, 600, 912, 666));
+});
+
+test('Parking check: an auto-detected plate outline is fitted to the standard width:height ratio', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
+  const i = html.indexOf('function pcFitPlateAspect'), fit = new Function(html.slice(i, html.indexOf('\n// ##END-ASPECT', i)) + '; return pcFitPlateAspect;')();
+  const q = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], asp = (z) => (z[1][0] - z[0][0]) / (z[3][1] - z[0][1]), pl = { w: 520, h: 110 };
+  assert.equal(fit(q(0, 0, 520, 112), pl, 4.727).fixed, false, 'within 3% → unchanged');
+  const flat = fit(q(0, 0, 520, 100), pl, 4.727);   // 테두리 안쪽만 잡혀 납작
+  assert.ok(flat.fixed && flat.keep === 'center' && Math.abs(asp(flat.pts) - 4.727) < 0.01 && Math.abs(flat.pts[0][1] + 5) < 0.6, 'too flat → grown evenly top and bottom');
+  const tall = fit(q(0, 0, 520, 150), pl, 4.727, q(0, 0, 520, 110));   // 아래에 범퍼까지
+  assert.ok(tall.keep === 'top' && Math.abs(tall.pts[3][1] - 110) < 0.6, 'too tall → keeps the edge that matches the white plate');
 });

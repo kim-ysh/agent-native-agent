@@ -2075,15 +2075,13 @@ function pcFillSelect() {
   sel.innerHTML = list.map(({ p, d }) => `<option value="${escapeHtml(p.id)}">${d != null ? `${fmt(d)}m · ` : ''}${escapeHtml(p.name)} — ${lim(p)}</option>`).join('');
   if (list.some((x) => x.p.id === cur)) sel.value = cur;
 }
-// 높이 여유(사람이 정한 판정 규칙, 2026-12-01): 실측 차고에 10cm를 더해 허용 높이와 견준다
-const PC_HEIGHT_MARGIN = 100;
 // 어느 주차장인지 — 이름을 크게, 주소·형식·거리·어떻게 골랐는지를 옆에
 function pcParkHtml(P) {
   if (!P) return '<span class="meta">주차장을 고르지 않았습니다</span>';
   const M = pc.match && pc.match.id === P.id && !pc.match.manual ? pc.match : null, hasLim = P.maxWidthMm != null && P.maxHeightMm != null;
   const how = M ? (M.inside && !M.ambiguous ? `<span class="tag">위치로 자동 · ${fmt(M.d)}m</span>` : `<span class="tag warn">가장 가까움 · ${fmt(M.d)}m${M.inside ? ' (가까운 곳 여럿)' : ' (반경 밖)'}</span>`) : '';
   const meta = [P.address, P.kind, hasLim ? `허용 폭 ${fmt(P.maxWidthMm)} · 높이 ${fmt(P.maxHeightMm)}${P.maxLengthMm ? ` · 길이 ${fmt(P.maxLengthMm)}` : ''}mm` : '규격 정보 없음'].filter(Boolean).map(escapeHtml).join(' · ')
-    + `<b style="color:var(--text)"> · 허용 중량 ${P.maxWeightKg ? `${fmt(P.maxWeightKg)}kg` : '정보 없음'} · 높이 여유 ${PC_HEIGHT_MARGIN / 10}cm</b>`;   // 중량은 사진으로 잴 수 없어 따로 눈에 띄게
+    + `<b style="color:var(--text)"> · 허용 중량 ${P.maxWeightKg ? `${fmt(P.maxWeightKg)}kg` : '정보 없음'}</b>`;   // 중량은 사진으로 잴 수 없어 따로 눈에 띄게
   return `<span class="nm">${escapeHtml(P.name)}</span>${how}<span class="meta">${meta}</span><button class="pc-btn ghost sm" data-pcnear>다른 주차장</button>`;
 }
 function pcShowPark() { const P = pcPark(); $('pcParkName').innerHTML = pcParkHtml(P); $('pcResPark').innerHTML = pcParkHtml(P); }
@@ -2634,6 +2632,12 @@ async function pcAuto() {
     if (qw / qh > 2.7) sel.value = '520x110'; else if (sel.value === '520x110') sel.value = '335x170';
   }
   if (det.how === 'model') pc.pts = pcPickPlateQuad(pc.pts, det.plate ? pcOrder(det.plate) : null);
+  { // 규격 비율에 맞추기 — 기대 비율은 내려다본 각도만큼 판이 낮아 보이는 것을 넣는다(판 중심 높이 약 0.5m, 거리는 판 폭에서)
+    const pl = pcPlateMm(), q = pc.pts, wpx = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2;
+    const fpx = ((pc.focal && pc.focal.f35) || PC_MODEL.f35Default) / 43.27 * Math.hypot(pc.img.width, pc.img.height), zp = fpx * pl.w / wpx, th = Math.atan(Math.max(0, pcCamH() - 500) / zp);
+    pc.aspectFix = pcFitPlateAspect(q, pl, pl.w / pl.h / Math.cos(th), det.plate ? pcOrder(det.plate) : null);
+    pc.pts = pc.aspectFix.pts;
+  }
   pc.auto = { score: det.score, how: det.how, modelErr, plateGuess: sel.value !== was ? sel.options[sel.selectedIndex].text : '' };
   pc.lines = null; pcDrawPhoto(); pcRectify(true);
   pcReadPlate();
@@ -2650,7 +2654,7 @@ $('pcFile').onchange = () => {
     const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    pc.foundId = null; pc.search = null; pc.searchAsked = false; pc.ocr = null; $('pcOcr').hidden = true;
+    pc.foundId = null; pc.search = null; pc.searchAsked = false; pc.aspectFix = null; pc.ocr = null; $('pcOcr').hidden = true;
     if (pc.plateAuto) { $('pcPlateNo').value = ''; pc.plateAuto = false; } if (pc.modelAuto) { $('pcModel').value = ''; pc.modelAuto = false; }
     pc.img = c; pc.src = c.getContext('2d').getImageData(0, 0, c.width, c.height); pc.pts = []; pc.rect = null; pc.lines = null; pc.result = null;
     URL.revokeObjectURL(url);
@@ -2788,6 +2792,27 @@ function pcPickPlateQuad(G, P) {
   const rw = wd(G) / wd(P), rh = ht(G) / ht(P);
   return Math.abs(rw - 1) < 0.012 && Math.abs(rh - 1) < 0.07 ? G : P;
 }
+// 번호판 비율 맞추기(사람이 정함, 2026-12-02): 자동으로 찾은 판 네 점의 가로세로 비율이 규격(긴 520:110 ≈ 4.73, 짧은 335:170 ≈ 1.97)을
+// 찍은 각도로 고친 기대값(expA)과 3% 넘게 다르면 세로를 비율에 맞춘다. 가로(긴 변·점이 많아 믿을 만함)는 그대로 두고,
+// 너무 납작하면(판 가는 검은 테두리 안쪽만 잡힘) 위아래를 고르게 넓히고, 너무 높으면(문구 띠 등) 흰 판 쪽 변을 남기고 반대쪽을 줄인다.
+// 실제 사진 12장: 대부분 +2~8% 납작, 2장은 -11·-30% 높음
+function pcFitPlateAspect(q, plate, expA, P) {
+  const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), wd = (z) => (len(z[0], z[1]) + len(z[3], z[2])) / 2, ht = (z) => (len(z[0], z[3]) + len(z[1], z[2])) / 2;
+  const A = wd(q) / ht(q), exp = expA || plate.w / plate.h;
+  if (Math.abs(A / exp - 1) <= 0.03) return { pts: q, fixed: false, before: A, after: A, exp };
+  const k = A / exp;   // 세로를 k배로
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  let keep;
+  if (k > 1) keep = 'center';
+  else if (P) { const dTop = (len(q[0], P[0]) + len(q[1], P[1])) / 2, dBot = (len(q[3], P[3]) + len(q[2], P[2])) / 2; keep = dTop <= dBot ? 'top' : 'bottom'; }
+  else keep = 'top';
+  let pts;
+  if (keep === 'center') { const t0 = 0.5 - k / 2, t1 = 0.5 + k / 2; pts = [lerp(q[0], q[3], t0), lerp(q[1], q[2], t0), lerp(q[1], q[2], t1), lerp(q[0], q[3], t1)]; }
+  else if (keep === 'top') pts = [q[0], q[1], lerp(q[1], q[2], k), lerp(q[0], q[3], k)];
+  else pts = [lerp(q[3], q[0], k), lerp(q[2], q[1], k), q[2], q[3]];
+  return { pts, fixed: true, keep, before: A, after: wd(pts) / ht(pts), exp };
+}
+// ##END-ASPECT
 function pcPlateMm() { const [w, h] = $('pcPlate').value.split('x').map(Number); return { w, h }; }
 function pcRectify(auto) {
   const F = PC_FRAME, { w, h } = pcPlateMm();
@@ -2898,16 +2923,16 @@ function pcEvaluate() {
   pcShowPark();
   if (!pc.lines || !pc.rect) { $('pcResult').hidden = true; return; }
   const P = pcPark(); if (!P) return;
-  const L = pc.lines, M3 = pcMeasure3D(L, pc.pose, pcCamH()), wMm = Math.round(M3.w), hMm = Math.round(M3.h), m = PC_HEIGHT_MARGIN, V = pcVehicle();   // m: 높이 여유 10cm(차폭은 여유 없이 허용 폭과 견준다)
+  const L = pc.lines, M3 = pcMeasure3D(L, pc.pose, pcCamH()), wMm = Math.round(M3.w), hMm = Math.round(M3.h), V = pcVehicle();   // 차폭·차고는 여유 없이 허용 폭·높이와 견준다(사람이 정함, 2026-12-02)
   const reasons = [], notes = [];
   if (P.maxWidthMm == null || P.maxHeightMm == null) reasons.push(`${P.name}의 허용 규격(차폭·차고) 정보가 없어 판정할 수 없습니다 — 현황 데이터에 규격을 채우거나 다른 주차장을 고르세요`);
   else if (wMm > P.maxWidthMm) reasons.push(`차폭 실측 ${fmt(wMm)}mm가 허용 폭 ${fmt(P.maxWidthMm)}mm를 ${fmt(wMm - P.maxWidthMm)}mm 넘습니다`);
-  if (P.maxHeightMm != null && hMm + m > P.maxHeightMm) reasons.push(`차고 실측 ${fmt(hMm)}mm + 높이 여유 ${m / 10}cm가 허용 높이 ${fmt(P.maxHeightMm)}mm를 ${fmt(hMm + m - P.maxHeightMm)}mm 넘습니다`);
+  if (P.maxHeightMm != null && hMm > P.maxHeightMm) reasons.push(`차고 실측 ${fmt(hMm)}mm가 허용 높이 ${fmt(P.maxHeightMm)}mm를 ${fmt(hMm - P.maxHeightMm)}mm 넘습니다`);
   const err = (a, b) => (b ? (a - b) / b * 100 : null);
   const eW = V ? err(wMm, V.widthMm) : null, eH = V ? err(hMm, V.heightMm) : null;
   if (V) {
     if (P.maxWidthMm != null && V.widthMm > P.maxWidthMm) reasons.push(`등록 제원 전폭 ${fmt(V.widthMm)}mm가 허용 폭 ${fmt(P.maxWidthMm)}mm보다 큽니다`);
-    if (P.maxHeightMm != null && V.heightMm + m > P.maxHeightMm) reasons.push(`등록 제원 전고 ${fmt(V.heightMm)}mm + 높이 여유 ${m / 10}cm가 허용 ${fmt(P.maxHeightMm)}mm보다 큽니다`);
+    if (P.maxHeightMm != null && V.heightMm > P.maxHeightMm) reasons.push(`등록 제원 전고 ${fmt(V.heightMm)}mm가 허용 높이 ${fmt(P.maxHeightMm)}mm보다 큽니다`);
     if (P.maxLengthMm && V.lengthMm > P.maxLengthMm) reasons.push(`등록 제원 전장 ${fmt(V.lengthMm)}mm가 허용 ${fmt(P.maxLengthMm)}mm보다 깁니다`);
     if (P.maxWeightKg && V.weightKg > P.maxWeightKg) reasons.push(`등록 제원 중량 ${fmt(V.weightKg)}kg이 허용 ${fmt(P.maxWeightKg)}kg보다 무겁습니다`);
     if (Math.abs(eW) > 5 || Math.abs(eH) > 5) notes.push('오차율이 5%를 넘습니다 — 번호판 꼭짓점과 차체 선 위치, 번호판 종류를 다시 확인하세요.');
@@ -2920,7 +2945,7 @@ function pcEvaluate() {
     if (M3.yaw > PC_MODEL.yawWarn) notes.push(`정면에서 약 ${M3.yaw.toFixed(0)}° 비스듬히 찍힌 것으로 보입니다 — 모델은 정면(3° 이내)을 가정합니다(10°면 폭이 8~12% 크게 나옴). 정면에서 다시 찍으세요.`);
   } else notes.push('카메라 자세를 풀지 못해 평면 실측값을 썼습니다 — 폭·높이가 실제보다 작게(약 10%) 나올 수 있습니다. 번호판 꼭짓점을 확인하세요.');
   if ($('pcPlate').value !== '520x110') notes.push('측정 모델은 520mm 긴 번호판에서 검증되었습니다 — 다른 번호판은 오차가 커질 수 있습니다.');
-  if (!reasons.length && P.maxWidthMm != null && (P.maxWidthMm - wMm < 30 || P.maxHeightMm - hMm - m < 30)) notes.push('상한까지 30mm 미만 남았습니다 — 진입 시 유도원이 확인하세요.');
+  if (!reasons.length && P.maxWidthMm != null && (P.maxWidthMm - wMm < 30 || P.maxHeightMm - hMm < 30)) notes.push('상한까지 30mm 미만 남았습니다 — 진입 시 유도원이 확인하세요.');
   const ok = !reasons.length;
   pc.result = { ok, wMm, hMm, reasons, V, eW, eH };
   $('pcVerdict').className = 'pc-verdict ' + (ok ? 'ok' : 'no');
@@ -2935,13 +2960,13 @@ function pcEvaluate() {
   const wOver = V && V.weightKg && P.maxWeightKg && V.weightKg > P.maxWeightKg;
   const weightLi = `<li style="font-weight:800">허용 중량 ${P.maxWeightKg ? `${fmt(P.maxWeightKg)}kg` : '정보 없음'}${V && V.weightKg ? ` — 차량 ${fmt(V.weightKg)}kg${wOver ? ' (초과)' : ' (안에 들어감)'}` : P.maxWeightKg ? ' — 차량 중량은 사진으로 알 수 없어 확인이 필요합니다' : ''}</li>`;
   $('pcVerdict').innerHTML = `<div class="big">${ok ? '입차 허용' : '입차 불가'}</div>` +
-    `<ul>${ok ? `<li>${escapeHtml(P.name)} 규격 안에 들어갑니다 — 차폭 ${fmt(wMm)} ≤ 허용 폭 ${fmt(P.maxWidthMm)}, 차고 ${fmt(hMm)} + 높이 여유 ${m / 10}cm ≤ 허용 높이 ${fmt(P.maxHeightMm)}mm</li>` : reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}${weightLi}</ul>`;
-  const cls = (val, max, mm = m) => (val == null || !max ? '' : val + mm > max ? 'bad' : max - val - mm < 30 ? 'warn' : 'good');
+    `<ul>${ok ? `<li>${escapeHtml(P.name)} 규격 안에 들어갑니다 — 차폭 ${fmt(wMm)} ≤ 허용 폭 ${fmt(P.maxWidthMm)}, 차고 ${fmt(hMm)} ≤ 허용 높이 ${fmt(P.maxHeightMm)}mm</li>` : reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}${weightLi}</ul>`;
+  const cls = (val, max, mm = 0) => (val == null || !max ? '' : val + mm > max ? 'bad' : max - val - mm < 30 ? 'warn' : 'good');
   const ec = (e) => (e == null ? '' : Math.abs(e) > 5 ? 'bad' : Math.abs(e) > 2 ? 'warn' : 'good');
   const pct = (e) => (e == null ? '—' : (e > 0 ? '+' : '') + e.toFixed(1) + '%');
   $('pcTable').innerHTML = `<tr><th>항목</th><th>실측</th><th>등록 제원${V && V.model ? ` (${escapeHtml(V.model)})` : ''}</th><th>오차</th><th>오차율</th><th>허용 상한</th></tr>
     <tr><td>차폭(전폭)</td><td class="${cls(wMm, P.maxWidthMm, 0)}">${fmt(wMm)}</td><td>${V ? fmt(V.widthMm) : '—'}</td><td>${V ? fmt(wMm - V.widthMm) : '—'}</td><td class="${ec(eW)}">${pct(eW)}</td><td>${fmt(P.maxWidthMm)}</td></tr>
-    <tr><td>차고(전고)</td><td class="${cls(hMm, P.maxHeightMm)}">${fmt(hMm)}</td><td>${V ? fmt(V.heightMm) : '—'}</td><td>${V ? fmt(hMm - V.heightMm) : '—'}</td><td class="${ec(eH)}">${pct(eH)}</td><td>${fmt(P.maxHeightMm)}<br><span style="font-size:11.5px;color:var(--text-weak)">높이 여유 ${m / 10}cm → 차고 ${fmt(P.maxHeightMm - m)} 이하</span></td></tr>
+    <tr><td>차고(전고)</td><td class="${cls(hMm, P.maxHeightMm)}">${fmt(hMm)}</td><td>${V ? fmt(V.heightMm) : '—'}</td><td>${V ? fmt(hMm - V.heightMm) : '—'}</td><td class="${ec(eH)}">${pct(eH)}</td><td>${fmt(P.maxHeightMm)}</td></tr>
     <tr><td>전장</td><td>—</td><td>${V && V.lengthMm ? fmt(V.lengthMm) : '—'}</td><td></td><td></td><td>${P.maxLengthMm ? fmt(P.maxLengthMm) : '—'}</td></tr>
     <tr><td>중량(kg)</td><td>—</td><td>${V && V.weightKg ? fmt(V.weightKg) : '—'}</td><td></td><td></td><td>${P.maxWeightKg ? fmt(P.maxWeightKg) : '—'}</td></tr>`;
   $('pcNote').textContent = ['단위 mm. 오차율 = (실측 − 등록 제원) ÷ 등록 제원.', ...notes].join(' ');
@@ -2954,6 +2979,7 @@ function pcEvaluate() {
       (A.modelErr ? ` (인식 모델을 못 써 규칙 방식으로 찾았습니다: ${A.modelErr})` : '') +
       (pc.linesFrom === 'seg' ? ` 차체 선은 YOLO11s-seg 차량 마스크(${({ 2: '승용차', 5: '버스', 7: '트럭' })[pc.seg.cls] || '차량'} ${(pc.seg.score * 100).toFixed(0)}%)에서 잡았습니다.` : ' 차체 선은 규칙 방식(경계 세기)으로 잡았습니다' + (pc.segErr ? `(차량 추출 실패: ${pc.segErr})` : '') + '.') +
       (A.plateGuess ? ` 번호판 종류를 '${A.plateGuess}'로 짐작했습니다.` : '') +
+      (pc.aspectFix && pc.aspectFix.fixed ? ` 번호판 비율을 규격에 맞췄습니다(가로÷세로 ${pc.aspectFix.before.toFixed(2)} → ${pc.aspectFix.after.toFixed(2)}, ${pc.aspectFix.keep === 'center' ? '위아래를 고르게 넓힘' : pc.aspectFix.keep === 'top' ? '위 변을 두고 아래를 줄임' : '아래 변을 두고 위를 줄임'}).` : '') +
       ' 틀리면 위 사진의 번호판 점, 보정 사진의 차체 선을 끌어 고치세요.';
   }
   $('pcResult').hidden = false; pcStep(4);

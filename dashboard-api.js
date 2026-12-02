@@ -943,7 +943,7 @@ function createDashboardApi(core, opts) {
           parkingName: pk.name, parkingAddress: pk.address || '',   // 주차장 데이터가 바뀌거나 지워져도 그때 어디였는지 남긴다
           plateNo: clip(body.plateNo, 20).trim(), plateType: clip(body.plateType, 20), widthMm, heightMm,
           verdict: body.verdict === 'ok' ? 'ok' : 'no', reasons: (Array.isArray(body.reasons) ? body.reasons : []).slice(0, 10).map((r) => clip(r, 200)),
-          limits: pk.maxWidthMm == null || pk.maxHeightMm == null ? '규격 없음' : `${pk.maxWidthMm}×${pk.maxHeightMm} · 높이 여유 10cm${pk.maxWeightKg ? ` · 허용 중량 ${pk.maxWeightKg}kg` : ''}`, maxWeightKg: pk.maxWeightKg || null, photo: file(body.photo), rectified: file(body.rectified),
+          limits: pk.maxWidthMm == null || pk.maxHeightMm == null ? '규격 없음' : `${pk.maxWidthMm}×${pk.maxHeightMm}${pk.maxWeightKg ? ` · 허용 중량 ${pk.maxWeightKg}kg` : ''}`, maxWeightKg: pk.maxWeightKg || null, photo: file(body.photo), rectified: file(body.rectified),
           vehicle: vh ? vh.id : '', model: vh ? vh.model : '', specWidthMm: vh ? vh.widthMm : null, specHeightMm: vh ? vh.heightMm : null,
           errWidthPct: vh ? err(widthMm, vh.widthMm) : null, errHeightPct: vh ? err(heightMm, vh.heightMm) : null,
           lat: coord(body.lat, 90), lng: coord(body.lng, 180), locSource: clip(body.locSource, 20), distanceM: num(body.distanceM, 0, 1e7),
