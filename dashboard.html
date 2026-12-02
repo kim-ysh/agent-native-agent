@@ -2075,8 +2075,6 @@ function pcFillSelect() {
   sel.innerHTML = list.map(({ p, d }) => `<option value="${escapeHtml(p.id)}">${d != null ? `${fmt(d)}m · ` : ''}${escapeHtml(p.name)} — ${lim(p)}</option>`).join('');
   if (list.some((x) => x.p.id === cur)) sel.value = cur;
 }
-// 여유폭(사람이 정한 판정 규칙): 주차장 허용 중량이 2,000kg 이상이면 150mm, 미만이면 250mm — 중량 정보가 없으면 안전하게 250mm
-const pcWidthMargin = (P) => (P && P.maxWeightKg >= 2000 ? 150 : 250);
 // 높이 여유(사람이 정한 판정 규칙, 2026-12-01): 실측 차고에 10cm를 더해 허용 높이와 견준다
 const PC_HEIGHT_MARGIN = 100;
 // 어느 주차장인지 — 이름을 크게, 주소·형식·거리·어떻게 골랐는지를 옆에
@@ -2085,7 +2083,7 @@ function pcParkHtml(P) {
   const M = pc.match && pc.match.id === P.id && !pc.match.manual ? pc.match : null, hasLim = P.maxWidthMm != null && P.maxHeightMm != null;
   const how = M ? (M.inside && !M.ambiguous ? `<span class="tag">위치로 자동 · ${fmt(M.d)}m</span>` : `<span class="tag warn">가장 가까움 · ${fmt(M.d)}m${M.inside ? ' (가까운 곳 여럿)' : ' (반경 밖)'}</span>`) : '';
   const meta = [P.address, P.kind, hasLim ? `허용 폭 ${fmt(P.maxWidthMm)} · 높이 ${fmt(P.maxHeightMm)}${P.maxLengthMm ? ` · 길이 ${fmt(P.maxLengthMm)}` : ''}mm` : '규격 정보 없음'].filter(Boolean).map(escapeHtml).join(' · ')
-    + `<b style="color:var(--text)"> · 허용 중량 ${P.maxWeightKg ? `${fmt(P.maxWeightKg)}kg` : '정보 없음'} · 여유폭 ${pcWidthMargin(P) / 10}cm · 높이 여유 ${PC_HEIGHT_MARGIN / 10}cm</b>`;   // 중량은 사진으로 잴 수 없어 따로 눈에 띄게
+    + `<b style="color:var(--text)"> · 허용 중량 ${P.maxWeightKg ? `${fmt(P.maxWeightKg)}kg` : '정보 없음'} · 높이 여유 ${PC_HEIGHT_MARGIN / 10}cm</b>`;   // 중량은 사진으로 잴 수 없어 따로 눈에 띄게
   return `<span class="nm">${escapeHtml(P.name)}</span>${how}<span class="meta">${meta}</span><button class="pc-btn ghost sm" data-pcnear>다른 주차장</button>`;
 }
 function pcShowPark() { const P = pcPark(); $('pcParkName').innerHTML = pcParkHtml(P); $('pcResPark').innerHTML = pcParkHtml(P); }
@@ -2900,15 +2898,15 @@ function pcEvaluate() {
   pcShowPark();
   if (!pc.lines || !pc.rect) { $('pcResult').hidden = true; return; }
   const P = pcPark(); if (!P) return;
-  const L = pc.lines, M3 = pcMeasure3D(L, pc.pose, pcCamH()), wMm = Math.round(M3.w), hMm = Math.round(M3.h), m = PC_HEIGHT_MARGIN, mW = pcWidthMargin(P), V = pcVehicle();   // m: 높이 여유 10cm, mW: 여유폭
+  const L = pc.lines, M3 = pcMeasure3D(L, pc.pose, pcCamH()), wMm = Math.round(M3.w), hMm = Math.round(M3.h), m = PC_HEIGHT_MARGIN, V = pcVehicle();   // m: 높이 여유 10cm(차폭은 여유 없이 허용 폭과 견준다)
   const reasons = [], notes = [];
   if (P.maxWidthMm == null || P.maxHeightMm == null) reasons.push(`${P.name}의 허용 규격(차폭·차고) 정보가 없어 판정할 수 없습니다 — 현황 데이터에 규격을 채우거나 다른 주차장을 고르세요`);
-  else if (wMm + mW > P.maxWidthMm) reasons.push(`차폭 실측 ${fmt(wMm)}mm + 여유폭 ${mW / 10}cm(허용 중량 ${P.maxWeightKg ? fmt(P.maxWeightKg) + 'kg' : '정보 없음'} → ${P.maxWeightKg >= 2000 ? '2,000kg 이상' : '2,000kg 미만'})가 허용 폭 ${fmt(P.maxWidthMm)}mm를 ${fmt(wMm + mW - P.maxWidthMm)}mm 넘습니다`);
+  else if (wMm > P.maxWidthMm) reasons.push(`차폭 실측 ${fmt(wMm)}mm가 허용 폭 ${fmt(P.maxWidthMm)}mm를 ${fmt(wMm - P.maxWidthMm)}mm 넘습니다`);
   if (P.maxHeightMm != null && hMm + m > P.maxHeightMm) reasons.push(`차고 실측 ${fmt(hMm)}mm + 높이 여유 ${m / 10}cm가 허용 높이 ${fmt(P.maxHeightMm)}mm를 ${fmt(hMm + m - P.maxHeightMm)}mm 넘습니다`);
   const err = (a, b) => (b ? (a - b) / b * 100 : null);
   const eW = V ? err(wMm, V.widthMm) : null, eH = V ? err(hMm, V.heightMm) : null;
   if (V) {
-    if (P.maxWidthMm != null && V.widthMm + mW > P.maxWidthMm) reasons.push(`등록 제원 전폭 ${fmt(V.widthMm)}mm + 여유폭 ${mW / 10}cm가 허용 ${fmt(P.maxWidthMm)}mm보다 큽니다`);
+    if (P.maxWidthMm != null && V.widthMm > P.maxWidthMm) reasons.push(`등록 제원 전폭 ${fmt(V.widthMm)}mm가 허용 폭 ${fmt(P.maxWidthMm)}mm보다 큽니다`);
     if (P.maxHeightMm != null && V.heightMm + m > P.maxHeightMm) reasons.push(`등록 제원 전고 ${fmt(V.heightMm)}mm + 높이 여유 ${m / 10}cm가 허용 ${fmt(P.maxHeightMm)}mm보다 큽니다`);
     if (P.maxLengthMm && V.lengthMm > P.maxLengthMm) reasons.push(`등록 제원 전장 ${fmt(V.lengthMm)}mm가 허용 ${fmt(P.maxLengthMm)}mm보다 깁니다`);
     if (P.maxWeightKg && V.weightKg > P.maxWeightKg) reasons.push(`등록 제원 중량 ${fmt(V.weightKg)}kg이 허용 ${fmt(P.maxWeightKg)}kg보다 무겁습니다`);
@@ -2922,7 +2920,7 @@ function pcEvaluate() {
     if (M3.yaw > PC_MODEL.yawWarn) notes.push(`정면에서 약 ${M3.yaw.toFixed(0)}° 비스듬히 찍힌 것으로 보입니다 — 모델은 정면(3° 이내)을 가정합니다(10°면 폭이 8~12% 크게 나옴). 정면에서 다시 찍으세요.`);
   } else notes.push('카메라 자세를 풀지 못해 평면 실측값을 썼습니다 — 폭·높이가 실제보다 작게(약 10%) 나올 수 있습니다. 번호판 꼭짓점을 확인하세요.');
   if ($('pcPlate').value !== '520x110') notes.push('측정 모델은 520mm 긴 번호판에서 검증되었습니다 — 다른 번호판은 오차가 커질 수 있습니다.');
-  if (!reasons.length && P.maxWidthMm != null && (P.maxWidthMm - wMm - mW < 30 || P.maxHeightMm - hMm - m < 30)) notes.push('상한까지 30mm 미만 남았습니다 — 진입 시 유도원이 확인하세요.');
+  if (!reasons.length && P.maxWidthMm != null && (P.maxWidthMm - wMm < 30 || P.maxHeightMm - hMm - m < 30)) notes.push('상한까지 30mm 미만 남았습니다 — 진입 시 유도원이 확인하세요.');
   const ok = !reasons.length;
   pc.result = { ok, wMm, hMm, reasons, V, eW, eH };
   $('pcVerdict').className = 'pc-verdict ' + (ok ? 'ok' : 'no');
@@ -2937,12 +2935,12 @@ function pcEvaluate() {
   const wOver = V && V.weightKg && P.maxWeightKg && V.weightKg > P.maxWeightKg;
   const weightLi = `<li style="font-weight:800">허용 중량 ${P.maxWeightKg ? `${fmt(P.maxWeightKg)}kg` : '정보 없음'}${V && V.weightKg ? ` — 차량 ${fmt(V.weightKg)}kg${wOver ? ' (초과)' : ' (안에 들어감)'}` : P.maxWeightKg ? ' — 차량 중량은 사진으로 알 수 없어 확인이 필요합니다' : ''}</li>`;
   $('pcVerdict').innerHTML = `<div class="big">${ok ? '입차 허용' : '입차 불가'}</div>` +
-    `<ul>${ok ? `<li>${escapeHtml(P.name)} 규격 안에 들어갑니다 — 차폭 ${fmt(wMm)} + 여유폭 ${mW / 10}cm ≤ 허용 폭 ${fmt(P.maxWidthMm)}, 차고 ${fmt(hMm)} + 높이 여유 ${m / 10}cm ≤ 허용 높이 ${fmt(P.maxHeightMm)}mm</li>` : reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}${weightLi}</ul>`;
+    `<ul>${ok ? `<li>${escapeHtml(P.name)} 규격 안에 들어갑니다 — 차폭 ${fmt(wMm)} ≤ 허용 폭 ${fmt(P.maxWidthMm)}, 차고 ${fmt(hMm)} + 높이 여유 ${m / 10}cm ≤ 허용 높이 ${fmt(P.maxHeightMm)}mm</li>` : reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}${weightLi}</ul>`;
   const cls = (val, max, mm = m) => (val == null || !max ? '' : val + mm > max ? 'bad' : max - val - mm < 30 ? 'warn' : 'good');
   const ec = (e) => (e == null ? '' : Math.abs(e) > 5 ? 'bad' : Math.abs(e) > 2 ? 'warn' : 'good');
   const pct = (e) => (e == null ? '—' : (e > 0 ? '+' : '') + e.toFixed(1) + '%');
   $('pcTable').innerHTML = `<tr><th>항목</th><th>실측</th><th>등록 제원${V && V.model ? ` (${escapeHtml(V.model)})` : ''}</th><th>오차</th><th>오차율</th><th>허용 상한</th></tr>
-    <tr><td>차폭(전폭)</td><td class="${cls(wMm, P.maxWidthMm, mW)}">${fmt(wMm)}</td><td>${V ? fmt(V.widthMm) : '—'}</td><td>${V ? fmt(wMm - V.widthMm) : '—'}</td><td class="${ec(eW)}">${pct(eW)}</td><td>${fmt(P.maxWidthMm)}<br><span style="font-size:11.5px;color:var(--text-weak)">여유폭 ${mW / 10}cm → 차폭 ${fmt(P.maxWidthMm - mW)} 이하</span></td></tr>
+    <tr><td>차폭(전폭)</td><td class="${cls(wMm, P.maxWidthMm, 0)}">${fmt(wMm)}</td><td>${V ? fmt(V.widthMm) : '—'}</td><td>${V ? fmt(wMm - V.widthMm) : '—'}</td><td class="${ec(eW)}">${pct(eW)}</td><td>${fmt(P.maxWidthMm)}</td></tr>
     <tr><td>차고(전고)</td><td class="${cls(hMm, P.maxHeightMm)}">${fmt(hMm)}</td><td>${V ? fmt(V.heightMm) : '—'}</td><td>${V ? fmt(hMm - V.heightMm) : '—'}</td><td class="${ec(eH)}">${pct(eH)}</td><td>${fmt(P.maxHeightMm)}<br><span style="font-size:11.5px;color:var(--text-weak)">높이 여유 ${m / 10}cm → 차고 ${fmt(P.maxHeightMm - m)} 이하</span></td></tr>
     <tr><td>전장</td><td>—</td><td>${V && V.lengthMm ? fmt(V.lengthMm) : '—'}</td><td></td><td></td><td>${P.maxLengthMm ? fmt(P.maxLengthMm) : '—'}</td></tr>
     <tr><td>중량(kg)</td><td>—</td><td>${V && V.weightKg ? fmt(V.weightKg) : '—'}</td><td></td><td></td><td>${P.maxWeightKg ? fmt(P.maxWeightKg) : '—'}</td></tr>`;

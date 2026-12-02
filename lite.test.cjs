@@ -346,11 +346,10 @@ test('Parking check: body lines from the YOLO11s-seg car mask leave out the side
   assert.ok(Math.abs(L.t + 1250) < 6 && Math.abs(L.b - 450) < 6, `roof and ground from the mask (${L.t.toFixed(0)}, ${L.b.toFixed(0)})`);
 });
 
-test('Parking check: width margin is 15cm when the lot allows 2,000kg or more, 25cm below that (or when unknown)', () => {
+test('Parking check: height margin 10cm, no width margin', () => {
   const html = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
-  const i = html.indexOf('const pcWidthMargin'), pcWidthMargin = new Function(html.slice(i, html.indexOf('\n', i)) + '; return pcWidthMargin;')();
-  assert.deepEqual([pcWidthMargin({ maxWeightKg: 2200 }), pcWidthMargin({ maxWeightKg: 2000 }), pcWidthMargin({ maxWeightKg: 1850 }), pcWidthMargin({})], [150, 150, 250, 250]);
   const j = html.indexOf('const PC_HEIGHT_MARGIN'); assert.equal(new Function(html.slice(j, html.indexOf('\n', j)) + '; return PC_HEIGHT_MARGIN;')(), 100, 'height margin 10cm');
+  assert.equal(html.includes('pcWidthMargin'), false, 'the weight-based width margin is gone');
 });
 
 test('Parking check: when the outer edge also catches something outside the plate (guard text strip), the plate region is used', () => {
